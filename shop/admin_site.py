@@ -1,6 +1,6 @@
 from django.contrib.admin import AdminSite
 from django.db.models import F, Q
-from django.urls import reverse
+from django.urls import path, reverse
 from .admin_navigation import grouped_navigation
 
 
@@ -14,10 +14,17 @@ class StoreAdminSite(AdminSite):
     index_title = 'Store overview'
     site_url = '/'
 
+    def get_urls(self):
+        from .analytics_views import analytics_dashboard
+        def analytics(request):
+            return analytics_dashboard(request, self)
+        return [path('analytics/', self.admin_view(analytics), name='analytics')] + super().get_urls()
+
     def each_context(self, request):
         context = super().each_context(request)
         context['store_admin_groups'] = grouped_navigation(context['available_apps'], request.path)
         context['store_admin_tools'] = {
+            'analytics': request.user.has_perm('shop.view_store_analytics'),
             'operations': request.user.has_perm('shop.view_product') and request.user.has_perm('shop.view_order'),
             'csv': any(request.user.has_perm(f'shop.{action}_{model}') for model in ('brand', 'product', 'productvariant') for action in ('view', 'add', 'change')),
         }

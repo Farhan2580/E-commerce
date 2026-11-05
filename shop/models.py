@@ -65,6 +65,8 @@ class NavigationItem(models.Model):
 
 
 class Product(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], help_text='Purchase cost per unit. Blank means unknown; used only in staff analytics.')
     low_stock_threshold = models.PositiveIntegerField(default=5)
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='products')
     name = models.CharField(max_length=200)
@@ -139,6 +141,7 @@ class Product(models.Model):
 class Order(models.Model):
     class Meta:
         permissions = [('record_cod_collection', 'Can record cash on delivery collection'),
+                       ('view_store_analytics', 'Can view store analytics and export reports'),
                        ('verify_manual_payment', 'Can verify manual payment against merchant records')]
 
     @property
@@ -207,6 +210,9 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], editable=False,
+        help_text='Purchase cost snapshot at checkout. Historical unknown costs stay blank.')
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
     quantity = models.PositiveIntegerField()
@@ -301,6 +307,8 @@ class Brand(models.Model):
 
 
 class ProductVariant(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], help_text='Cost for this specific option. Blank means unknown; no base-cost fallback.')
     ram = models.CharField(max_length=60, blank=True)
     warranty = models.CharField(max_length=100, blank=True, help_text='Verified option warranty, e.g. Official 1 year. Leave blank if unknown.')
     image = models.ImageField(upload_to='variant_images/', blank=True, help_text='Optional actual option image; cart falls back to the product image.')
@@ -774,3 +782,17 @@ class PCComponent(models.Model):
 from .payment_models import PaymentAttempt, PaymentReservation, ManualPaymentClaim, ManualPaymentAudit  # noqa: E402
 from .experience_models import (ProductPurpose, Compatibility, PriceAlert, CustomerNotification,
                                 ServiceClaim, ClaimEvent, RefundRecord, CatalogActivity)  # noqa: E402
+
+
+class AnalyticsEvent(models.Model):
+    KINDS = [('product_view', 'Product viewed'), ('cart_add', 'Added to bag'),
+             ('checkout', 'Checkout opened'), ('order', 'Order placed')]
+    visitor = models.CharField(max_length=64, db_index=True)
+    kind = models.CharField(max_length=20, choices=KINDS)
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    order = models.OneToOneField(Order, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        default_permissions = ()
+        indexes = [models.Index(fields=['kind', 'created_at'], name='analytics_kind_date')]

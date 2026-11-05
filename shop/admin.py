@@ -110,7 +110,7 @@ class VariantInline(admin.StackedInline):
     fieldsets = (
         ('Option identity', {'fields': ('name', 'sku')}),
         ('Filter values', {'fields': (('color', 'storage', 'ram'), ('size', 'warranty'))}),
-        ('Option pricing and stock', {'fields': (('price', 'compare_at_price', 'stock'), 'image')}),
+        ('Option pricing and stock', {'fields': (('price', 'compare_at_price', 'stock'), 'cost_price', 'image')}),
     )
 
 
@@ -191,7 +191,7 @@ class ProductAdmin(WorkspaceAdmin):
     list_select_related = ('category', 'brand')
     fieldsets = (
         ('1. Product identity', {'fields': ('name', 'category', 'brand')}),
-        ('2. Base price and inventory', {'fields': (('price', 'compare_at_price'), ('stock', 'low_stock_threshold')), 'description': 'Options have their own prices and stock below. Blank stock means inventory is untracked.'}),
+        ('2. Base price and inventory', {'fields': (('price', 'compare_at_price'), 'cost_price', ('stock', 'low_stock_threshold')), 'description': 'Options have their own prices, purchase costs and stock below. Blank stock or cost means unknown.'}),
         ('3. Product photos', {'fields': ('image', 'gallery_uploads'), 'description': 'Main photo appears on product cards. Add or arrange gallery and description images below.'}),
         ('4. Description and specifications', {'fields': ('description', 'specifications')}),
         ('5. Storefront display', {'fields': ('featured', 'position')}),
@@ -259,7 +259,7 @@ class BrandAdmin(WorkspaceAdmin):
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ('product', 'product_name', 'variant_name', 'sku', 'quantity', 'price')
+    readonly_fields = ('product', 'product_name', 'variant_name', 'sku', 'quantity', 'price', 'cost_price')
     can_delete = False
 
     def has_add_permission(self, request, obj=None):

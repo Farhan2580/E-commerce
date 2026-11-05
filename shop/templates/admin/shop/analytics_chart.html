@@ -1,0 +1,4 @@
+<div class="ga-chart" data-analytics-chart="{{ chart_id }}" role="group" aria-label="{{ chart_data.title }} chart">
+  <p class="ga-chart-fallback">Chart data is available in the table below.</p>
+</div>
+{{ chart_data|json_script:chart_id }}

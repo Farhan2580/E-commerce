@@ -173,6 +173,8 @@ def product_list(request):
 @require_GET
 def quick_view(request, pk):
     product = get_object_or_404(products_query(), pk=pk)
+    from .analytics_tracking import track
+    track(request, 'product_view', product=product)
     return render(request, 'shop/includes/quick_view.html', {'product': product})
 
 
@@ -270,6 +272,9 @@ def product_detail(request, pk):
     from .models import ProductWarranty
     from .support import language_for, warranty_content
     product = get_object_or_404(products_query().prefetch_related('gallery'), pk=pk)
+    if request.method == 'GET':
+        from .analytics_tracking import track
+        track(request, 'product_view', product=product)
     existing = Review.objects.filter(product=product,
                                      user=request.user).first() if request.user.is_authenticated else None
     form = ReviewForm(instance=existing)
@@ -378,6 +383,8 @@ def add_to_cart(request, pk):
         set_cart(request.session, cart)
     except ValidationError as exc:
         return cart_response(request, False, ' '.join(exc.messages), 400)
+    from .analytics_tracking import track
+    track(request, 'cart_add', product=product)
     return cart_response(request)
 
 
@@ -478,6 +485,8 @@ def checkout(request):
                                                                       ValidationError) else 'Checkout is busy. Please retry with this same form.')
             status = 400 if isinstance(exc, ValidationError) else 409
         else:
+            from .analytics_tracking import track
+            track(request, 'order', order=order)
             remember_guest_order(request, order)
             if request.session.get('checkout_token') == str(order.checkout_token):
                 request.session['cart'] = {}
@@ -498,6 +507,9 @@ def checkout(request):
     if not lines and request.method == 'GET':
         messages.info(request, 'Add a product before checking out.')
         return redirect('product_list')
+    if request.method == 'GET':
+        from .analytics_tracking import track
+        track(request, 'checkout')
     coupon_code = data.get('coupon_code', '') if data is not None else initial['coupon_code']
     from .payments import method_ready, accepted_card_brands
     store = settings_for_store()

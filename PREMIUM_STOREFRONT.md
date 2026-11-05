@@ -93,3 +93,11 @@ Local Chrome was exercised at 1440px desktop and 390px/320px mobile widths. Veri
 - `shop/migrations/0006_*.py`, `0007_*.py`, `management/commands/send_stock_alerts.py`, `tests.py`, and `djangoProject13/settings.py`: additive schema, notifications, verification and environment configuration.
 
 Remaining store setup: enter real inventory and variant attributes, verified business/policy information, actual coupon/offer rules and SMTP settings/scheduling. No scarcity, discounts, reviews, service promises or sales activity were fabricated.
+
+## Storefront background and motion refresh
+
+The storefront now loads atmosphere.css after mobile styles: warm ambient gradients, faint edge dots, rounded chapter surfaces, peach category lighting, subtle product-image depth and a softly lit navy footer. Uploaded banner artwork is preserved. Search focus, category hover, card focus, section entrance and service-link reveals keep the existing shopping controls usable.
+
+New background and hero entrance animations run once, with no perpetual background movement. Mobile uses a static ambient layer and disables product floating; reduced motion removes the new animations. Decorative layers do not receive pointer events. Uploaded-banner links and navigation arrows retain dark text on light surfaces in both themes; mobile arrows have 44px touch targets. No new JavaScript dependency or image asset was added.
+
+Verified in local Chrome at 1440, 1024, 768, 390 and 320 pixels: no horizontal overflow, working cart open/close and theme switching, reduced motion, visible content without JavaScript, catalog layout and untouched uploaded-banner layers. Existing static-asset, storefront, navigation and collection tests pass. No commit or push was performed.

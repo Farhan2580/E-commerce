@@ -10,6 +10,8 @@
     --sky: #E8F4FF;
     --mint: #E6F7EF;
     --peach: #FFF0E5;
+    --hero-glow: #FF7A181A;
+    --product-surface: #F5F6F8;
     --depth-shadow: 0 12px 32px -20px #18223028;
     color-scheme: light;
 }
@@ -26,6 +28,8 @@ html[data-theme='dark'] {
     --sky: #263B50;
     --mint: #253E36;
     --peach: #493429;
+    --hero-glow: #FF7A1814;
+    --product-surface: #1C2432;
 }
 
 *, *::before, *::after {
@@ -466,7 +470,7 @@ summary::-webkit-details-marker {
     border-radius: 8px;
     overflow: hidden;
     height: 100%;
-    background: var(--lavender);
+    background: var(--paper);
 }
 
 .gf-banner {
@@ -476,7 +480,7 @@ summary::-webkit-details-marker {
     align-items: center;
     min-height: 0;
     height: 100%;
-    background: var(--lavender);
+    background: var(--paper);
     padding: 40px;
 }
 

@@ -38,6 +38,7 @@ STOCK_ALERT_EMAIL_READY = bool(EMAIL_HOST and DEFAULT_FROM_EMAIL)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
+STORE_ANALYTICS_ENABLED = os.environ.get('STORE_ANALYTICS_ENABLED', '1') == '1'
 
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
     'DJANGO_ALLOWED_HOSTS', os.environ.get('RENDER_EXTERNAL_HOSTNAME', '*')
@@ -64,6 +65,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
 ]
 
 MIDDLEWARE = [

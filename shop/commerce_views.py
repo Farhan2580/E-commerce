@@ -47,6 +47,9 @@ def pc_builder(request):
             messages.error(request, ' '.join(error.messages))
             return render(request, 'shop/pc_builder.html', {'build': build}, status=400)
         set_cart(request.session, cart)
+        from .analytics_tracking import track
+        for item in build['chosen'].values():
+            track(request, 'cart_add', product=item['product'])
         messages.success(request, 'Your selected components are in your shopping bag. Please confirm the remaining compatibility details with the store.')
         return redirect('cart_view')
     if request.GET.get('format') == 'json':

@@ -249,5 +249,5 @@ def create_order(user, session, data):
         OrderItem.objects.create(order=order, product=line['product'], product_name=line['product'].name,
                                  variant_name=line['variant'].name if line['variant'] else '',
                                  sku=line['variant'].sku if line['variant'] else '',
-                                 quantity=line['qty'], price=line['price'])
+                                 quantity=line['qty'], price=line['price'], cost_price=current.cost_price)
     return order

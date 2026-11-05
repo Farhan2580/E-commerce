@@ -1,0 +1,177 @@
+/* Storefront atmosphere: quiet decoration, solid reading surfaces, finite motion. */
+:root {
+    --ambient-warm: #ffb57730;
+    --ambient-cool: #93b8e91c;
+    --ambient-dot: #9a775d22;
+    --ambient-edge: #ffb57738;
+    --ambient-shadow: 0 10px 32px -22px #18223032;
+}
+html[data-theme='dark'] {
+    --ambient-warm: #ff9d4920;
+    --ambient-cool: #6593d41a;
+    --ambient-dot: #d4b59e18;
+    --ambient-edge: #ffa85c35;
+    --ambient-shadow: 0 14px 36px -22px #0009;
+}
+
+/* These layers never receive input or create a containing block for dialogs. */
+body { isolation: isolate; }
+body::before, body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+body::before {
+    background: radial-gradient(ellipse at 0% 8%, var(--ambient-warm), transparent 48%),
+                radial-gradient(ellipse at 100% 62%, var(--ambient-cool), transparent 48%),
+                radial-gradient(ellipse at 70% 100%, var(--ambient-warm), transparent 52%);
+    animation: gf-ambient-settle 4s ease-out both;
+}
+body::after {
+    background-image: radial-gradient(var(--ambient-dot) .8px, transparent .8px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(90deg, #000, transparent 18%, transparent 82%, #000);
+}
+
+.gf-header { border-bottom-color: var(--ambient-edge); }
+.gf-search { transition: border-color .2s, box-shadow .2s; }
+.gf-search:focus-within { border-color: var(--orange); box-shadow: 0 0 0 4px #ff7a1814; }
+.gf-home-top { position: relative; isolation: isolate; }
+.gf-home-top::before {
+    content: '';
+    position: absolute;
+    inset: 0 -10px 15%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 18% 25%, var(--ambient-warm), transparent 65%);
+}
+.gf-home-top .gf-carousel {
+    border-color: var(--ambient-edge);
+    box-shadow: 0 20px 50px -35px #b55c2866, 0 2px 8px #18223005;
+    animation: gf-stage-in .8s ease-out both;
+}
+.gf-banner:not(.gf-banner-upload) {
+    background: radial-gradient(ellipse at 82% 32%, var(--hero-glow), transparent 55%),
+                linear-gradient(120deg, var(--peach), var(--paper) 78%);
+}
+.gf-banner-product > img { animation: gf-float 4s ease-in-out 1; }
+.gf-banner-image-link { color: #182230; bottom: 62px; }
+.gf-carousel-controls > button { color: #182230; width: 40px; height: 40px; }
+.gf-carousel-controls [data-slide-index]:not([aria-pressed='true'])::before {
+    background: #fff;
+    box-shadow: 0 0 0 1px #18223055;
+}
+.gf-service-strip { box-shadow: var(--ambient-shadow); border-color: var(--line); }
+
+/* Rounded chapter surfaces make each shopping task easy to scan. */
+.gf-home-sections > .gf-section {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--ambient-shadow);
+    padding: 32px 26px;
+    margin-block: 26px;
+}
+.gf-home-sections > .gf-section::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 3px;
+    margin-bottom: 18px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--orange), #ffb578);
+    pointer-events: none;
+}
+.gf-home-sections > .gf-featured-categories {
+    background: radial-gradient(ellipse at 0% 0%, var(--hero-glow), transparent 55%), var(--paper);
+}
+.gf-home-sections > .gf-pastel-section {
+    border-color: var(--ambient-edge);
+    background: radial-gradient(ellipse at 100% 0%, var(--hero-glow), transparent 60%),
+                linear-gradient(140deg, var(--paper), var(--peach));
+}
+.gf-section-heading { gap: 16px; }
+.gf-section-heading > a, .gf-slider-actions > a { text-underline-offset: 5px; }
+.gf-featured-categories .gf-category-tiles > a {
+    border: 1px solid transparent;
+    background: var(--paper);
+    border-radius: 16px;
+}
+.gf-featured-categories .gf-category-tiles > a:focus-visible {
+    border-color: var(--orange);
+    background: var(--peach);
+}
+.gf-card-media {
+    background: radial-gradient(ellipse at 50% 0%, var(--paper), transparent 85%), var(--product-surface);
+    border: 1px solid var(--line);
+}
+.gf-card .gf-button-primary { box-shadow: 0 4px 9px #ff7a1814; }
+.gf-card:focus-within { border-color: var(--orange); }
+
+/* The same warm lighting follows the visitor into catalog collections. */
+.gf-collection-hero {
+    border-color: var(--ambient-edge);
+    background: radial-gradient(ellipse at 80% 30%, var(--hero-glow), transparent 55%),
+                linear-gradient(120deg, var(--paper), var(--peach));
+    box-shadow: var(--ambient-shadow);
+}
+.gf-collection-hero h2 span {
+    color: var(--orange-dark);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+.gf-footer-refresh {
+    background-image: radial-gradient(ellipse at 15% 0%, #ff9d4910, transparent 60%),
+                      linear-gradient(150deg, transparent, #0b14254d);
+    border-top-color: #ff9d4933;
+}
+
+@keyframes gf-ambient-settle {
+    from { opacity: .25; transform: translateY(-18px); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes gf-stage-in {
+    from { opacity: .65; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .gf-featured-categories .gf-category-tiles > a:hover {
+        background: var(--peach);
+        border-color: var(--ambient-edge);
+        box-shadow: 0 8px 18px -12px #b55c2840;
+    }
+    .gf-home-sections > .gf-section:hover { box-shadow: 0 16px 42px -30px #18223040; }
+    .gf-service-strip > a:hover { background: var(--peach); }
+}
+@media (max-width: 760px) {
+    body::before { animation: none; }
+    body::after { background-size: 20px 20px; opacity: .6; }
+    .gf-home-top .gf-carousel { border-radius: 20px; box-shadow: 0 10px 25px -20px #b55c2855; }
+    .gf-home-sections > .gf-section { padding: 18px 14px; border-radius: 20px; margin-block: 18px; }
+    .gf-home-sections > .gf-section::before { width: 26px; height: 3px; margin-bottom: 12px; }
+    .gf-home-sections > .gf-pastel-section { padding-inline: 14px; }
+    .gf-home-sections .gf-section-heading { flex-wrap: wrap; gap: 6px 12px; }
+    .gf-home-sections .gf-section-heading h2 { flex: 1 1 150px; }
+    .gf-product-slider .gf-section-tabs { scrollbar-width: none; }
+    .gf-featured-categories .gf-category-tiles > a { border-color: var(--line); border-radius: 13px; }
+    .gf-banner-product > img { animation: none; }
+    .gf-carousel-controls > button { width: 44px; height: 44px; }
+    .gf-banner-image-link { bottom: 61px; }
+    .gf-collection-hero { box-shadow: 0 8px 24px -20px #18223030; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .gf-home-sections > .gf-section { scroll-margin-top: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body::before, .gf-home-top .gf-carousel { animation: none; transform: none; }
+    .gf-search { transition: none; }
+}
+@media (forced-colors: active) {
+    body::before, body::after, .gf-home-top::before, .gf-home-sections > .gf-section::before { display: none; }
+    .gf-home-sections > .gf-section, .gf-card-media { border-color: CanvasText; }
+}
+@media print { body::before, body::after, .gf-home-top::before { display: none; } }
