@@ -188,7 +188,7 @@
     border-radius: 24px;
     background: linear-gradient(160deg, #fff6ef, #f7f0ff 55%, #fdeff4);
 }
-.gf-story-aura { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: #6741D9; filter: blur(55px); opacity: .45; transition: background .9s ease; }
+.gf-story-aura { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: #AE28EC; filter: blur(55px); opacity: .45; transition: background .9s ease; }
 .gf-story-disc { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 55%, #ffffff00 70%); }
 .gf-story-product {
     position: relative;
@@ -212,12 +212,12 @@
     color: #182230;
     font-size: 13px;
 }
-.gf-story-badge span { width: 10px; height: 10px; border-radius: 50%; background: #6741D9; transition: background .9s ease; }
+.gf-story-badge span { width: 10px; height: 10px; border-radius: 50%; background: #AE28EC; transition: background .9s ease; }
 
-/* Group colours stay in the Sunset family; battery keeps green as "charge". */
-.gf-story-group[data-story-group='display'] { --gc: #6741D9; }
+/* Group colours follow the coral, orange and purple palette; battery keeps green as "charge". */
+.gf-story-group[data-story-group='display'] { --gc: #AE28EC; }
 .gf-story-group[data-story-group='camera'] { --gc: #D6336C; }
-.gf-story-group[data-story-group='performance'] { --gc: #9C36B5; }
+.gf-story-group[data-story-group='performance'] { --gc: #FF5036; }
 .gf-story-group[data-story-group='battery'] { --gc: #2F9E44; }
 .gf-story-group[data-story-group='build'] { --gc: #E8590C; }
 .gf-story-group[data-story-group='connectivity'] { --gc: #5C7CFA; }

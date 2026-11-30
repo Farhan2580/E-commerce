@@ -1,34 +1,35 @@
 /* GadgetFlow motion: one colour current flows through section headings, their
    accent bars and the wordmark. Loaded last, so it overrides earlier accents. */
 
-/* Sunset palette: ember, rose, grape, violet, raspberry. One warm family that
-   sits with the orange buttons; every stop and every blend between neighbours
-   keeps 4.6:1+ contrast on its background. */
+/* Live-site palette: coral, orange, purple, with a rose blend between them.
+   flow-1..3 at the start of a heading's gradient give the same coral -> orange ->
+   purple look as farhan-gadgetflow.onrender.com. */
 :root {
-    --flow-1: #C2410C;
-    --flow-2: #C2255C;
-    --flow-3: #9C36B5;
-    --flow-4: #6741D9;
-    --flow-5: #A61E4D;
+    --flow-1: #FF5036;
+    --flow-2: #FF7A18;
+    --flow-3: #AE28EC;
+    --flow-4: #E0457B;
+    --flow-5: #FF7A18;
 }
-/* The footer is navy in both themes, so it always takes the bright set. */
+/* Dark theme and the navy footer take a lighter set so every stop stays readable. */
 html[data-theme='dark'], .gf-footer-refresh {
-    --flow-1: #FB923C;
-    --flow-2: #F783AC;
-    --flow-3: #E599F7;
-    --flow-4: #B197FC;
-    --flow-5: #FFA8A8;
+    --flow-1: #FF6A4D;
+    --flow-2: #FF8A33;
+    --flow-3: #C66BF7;
+    --flow-4: #F0609A;
+    --flow-5: #FF8A33;
 }
 
-/* Section headings: the whole title carries a slowly travelling gradient. The
-   stops run there and back, so lagoon never blends muddy into ember. A 300%-wide
-   image moved by -150% shifts exactly one image width: a seamless loop. */
+/* Section headings, as on the live site: the first words in ink, the last word
+   in the coral -> orange -> purple gradient. The gradient drifts slowly so the
+   colour keeps changing; a 300%-wide image moved by -150% shifts exactly one
+   image width, a seamless loop. */
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    .gf-section-heading h2,
-    .gf-collection-hero h2,
-    .gf-collection-hero h1,
-    .gf-showroom-copy h2 {
-        background-image: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
+    .gf-section-heading h2 span,
+    .gf-collection-hero h2 span,
+    .gf-collection-hero h1 span,
+    .gf-showroom-copy h2 span {
+        background-image: linear-gradient(100deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
         background-size: 300% 100%;
         -webkit-background-clip: text;
         background-clip: text;
@@ -36,23 +37,12 @@ html[data-theme='dark'], .gf-footer-refresh {
         -webkit-text-fill-color: transparent;
         /* Room for descenders (g, y) inside the painted area, with no layout shift. */
         padding-bottom: .08em;
-        margin-bottom: -.08em;
         animation: gf-current 9s linear infinite;
     }
-    .gf-section-heading h2 span,
-    .gf-collection-hero h2 span,
-    .gf-collection-hero h1 span {
-        background: none;
-        color: transparent;
-        -webkit-text-fill-color: transparent;
-    }
-    .gf-section-heading h2::selection,
     .gf-section-heading h2 span::selection,
-    .gf-collection-hero h2::selection,
-    .gf-collection-hero h1::selection,
     .gf-collection-hero h2 span::selection,
     .gf-collection-hero h1 span::selection,
-    .gf-showroom-copy h2::selection {
+    .gf-showroom-copy h2 span::selection {
         color: #fff;
         -webkit-text-fill-color: #fff;
         background: var(--flow-3);
@@ -93,8 +83,9 @@ html[data-theme='dark'], .gf-footer-refresh {
     }
 }
 
-/* Banner image: a blurred copy fills the bands beside it instead of blank paper,
-   and on wide screens the image edges fade into that copy. */
+/* Banner image: white beside it in the light theme (the owner's choice); the
+   dark theme fills the bands with a blurred copy. On wide screens the image
+   edges fade into whichever is behind them. */
 .gf-banner-upload { isolation: isolate; overflow: hidden; }
 .gf-banner-upload .gf-banner-backdrop {
     position: absolute;
@@ -109,10 +100,21 @@ html[data-theme='dark'], .gf-footer-refresh {
     opacity: .85;
     pointer-events: none;
 }
+html:not([data-theme='dark']) .gf-banner-upload { background: #fff; }
+html:not([data-theme='dark']) .gf-banner-upload .gf-banner-backdrop { display: none; }
 @media (min-width: 761px) {
     .gf-banner-upload > a:first-child img {
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
         mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    }
+    /* Light theme: the image box hugs the picture, so the picture's own edges
+       fade into the white instead of meeting it in a hard line. */
+    html:not([data-theme='dark']) .gf-banner-upload > a:first-child img {
+        width: auto;
+        max-width: 100%;
+        margin-inline: auto;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
 }
 
@@ -235,7 +237,7 @@ html[data-theme='dark'], .gf-footer-refresh {
 /* Paused while off screen (motion.js), so idle sections cost nothing. */
 .gf-motion-idle,
 .gf-motion-idle::before,
-.gf-motion-idle h2,
+.gf-motion-idle h2 span,
 .gf-motion-idle .gf-brand-letter {
     animation-play-state: paused !important;
 }
@@ -262,10 +264,10 @@ html[data-theme='dark'], .gf-footer-refresh {
 /* Reduced motion keeps the colours but stops them moving: the hue loop is held
    paused at each letter's offset, so "Flow" still reads as a gradient. */
 @media (prefers-reduced-motion: reduce) {
-    .gf-section-heading h2,
-    .gf-collection-hero h2,
-    .gf-collection-hero h1,
-    .gf-showroom-copy h2,
+    .gf-section-heading h2 span,
+    .gf-collection-hero h2 span,
+    .gf-collection-hero h1 span,
+    .gf-showroom-copy h2 span,
     .gf-home-sections > .gf-section::before,
     .gf-brand span.gf-brand-letter {
         animation: none;
@@ -282,7 +284,8 @@ html[data-theme='dark'], .gf-footer-refresh {
     .gf-collection-hero h1,
     .gf-collection-hero h2 span,
     .gf-collection-hero h1 span,
-    .gf-showroom-copy h2 {
+    .gf-showroom-copy h2,
+    .gf-showroom-copy h2 span {
         background: none;
         color: CanvasText;
         -webkit-text-fill-color: CanvasText;
@@ -299,7 +302,8 @@ html[data-theme='dark'], .gf-footer-refresh {
     .gf-collection-hero h1,
     .gf-collection-hero h2 span,
     .gf-collection-hero h1 span,
-    .gf-showroom-copy h2 {
+    .gf-showroom-copy h2,
+    .gf-showroom-copy h2 span {
         background: none;
         color: #182230;
         -webkit-text-fill-color: #182230;

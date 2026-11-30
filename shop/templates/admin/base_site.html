@@ -2,5 +2,6 @@
 {% load static %}
 {% block title %}{{ title }} | {{ site_title }}{% endblock %}
 {% block branding %}<a class="gf-admin-brand" href="{% url 'admin:index' %}"><span class="gf-admin-brand-mark" aria-hidden="true">G</span><span>Gadget<span class="gf-admin-brand-accent">Flow</span><small>STORE ADMIN</small></span></a>{% endblock %}
-{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'shop/admin/workspace.css' %}"><script src="{% static 'shop/admin/workspace.js' %}" defer></script>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'shop/admin/workspace.css' %}"><link rel="stylesheet" href="{% static 'shop/admin/theme.css' %}"><script src="{% static 'shop/admin/workspace.js' %}" defer></script>{% endblock %}
+{% block welcome-msg %}<a class="gf-admin-bell" href="{% url 'admin:index' %}#overview-activity" aria-label="New activity: {{ activity_total|default:0 }}"><span aria-hidden="true">🔔</span>{% if activity_total %}<b>{{ activity_total }}</b>{% endif %}</a>{{ block.super }}{% endblock %}
 {% block footer %}<span class="gf-admin-footer">GadgetFlow Admin <span aria-hidden="true">·</span> Catalog, orders and storefront in one place.</span>{% endblock %}

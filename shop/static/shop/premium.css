@@ -315,8 +315,7 @@ dialog[open] { animation: gf-dialog-in .25s ease-out; }
 .gf-service-strip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch; gap:4px 12px; padding:14px 20px; margin-top:22px; border:1px solid var(--line); border-radius:14px; background:var(--paper); box-shadow:0 2px 5px #18223006; }
 .gf-service-strip > a { display:flex; align-items:center; justify-content:center; gap:12px; min-width:0; min-height:58px; padding:8px 4px; font-size:13px; line-height:1.5; color:var(--ink); border-radius:9px; transition:background .2s ease; }
 .gf-service-icon { display:grid; place-items:center; flex:0 0 36px; transition:transform .2s ease; }
-/* Service icons share the Sunset family. */
-.gf-service-icon--lavender { color:#6741D9; }.gf-service-icon--gold { color:#C2410C; }.gf-service-icon--mint { color:#9C36B5; }.gf-service-icon--rose { color:#C2255C; }.gf-service-icon--orange { color:#E8590C; }
+.gf-service-icon--lavender { color:#9b5cff; }.gf-service-icon--gold { color:#c58a00; }.gf-service-icon--mint { color:#16a75c; }.gf-service-icon--rose { color:#ff4368; }.gf-service-icon--orange { color:#f0781e; }
 .gf-service-strip > a:focus-visible { outline:2px solid var(--orange-dark); outline-offset:3px; background:var(--surface); }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) { .gf-service-strip > a:hover { background:var(--surface); } .gf-service-strip > a:hover .gf-service-icon { transform:translateY(-3px); } }
 @media(max-width:1000px) { .gf-service-strip { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } }

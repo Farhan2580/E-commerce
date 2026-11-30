@@ -112,3 +112,31 @@ class BrowsingTests(TestCase):
 
     def test_search_box_offers_the_slash_shortcut_hint(self):
         self.assertContains(self.client.get(reverse('home')), 'class="gf-search-key"')
+
+
+class WishlistBadgeTests(TestCase):
+    def test_empty_wishlist_count_is_hidden(self):
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('<small class="gf-wishlist-count" data-wishlist-count hidden>0</small>', html)
+
+    def test_saved_products_show_the_count_badge(self):
+        from django.contrib.auth.models import User
+        from .models import Wishlist
+        user = User.objects.create_user('shopper', password='pass12345!')
+        product = Product.objects.create(name='Saved Phone', category=Category.objects.create(name='Saved'), price=10)
+        Wishlist.objects.create(user=user, product=product)
+        self.client.force_login(user)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('<small class="gf-wishlist-count" data-wishlist-count>1</small>', html)
+
+
+class PhotoPlaceholderTests(TestCase):
+    def test_product_without_photo_shows_brand_placeholder(self):
+        from .models import Brand
+        product = Product.objects.create(name='Mesh Router', category=Category.objects.create(name='Networking'),
+                                         brand=Brand.objects.create(name='TP-Link'), price=9000)
+        card = self.client.get(reverse('product_list')).content.decode()
+        self.assertIn('<span class="gf-image-placeholder"><svg', card)
+        self.assertIn('<strong>TP-Link</strong><small>Photo coming soon</small>', card)
+        detail = self.client.get(reverse('product_detail', args=[product.pk])).content.decode()
+        self.assertIn('<strong>TP-Link</strong><small>Photo coming soon</small>', detail)

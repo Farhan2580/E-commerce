@@ -80,6 +80,20 @@ def delivered_lines(orders):
                'cost': cost, 'margin': net - cost if cost is not None else None}
 
 
+def journey_counts(lo, hi):
+    """Shopping journey: visitors reaching each stage in order (view → bag → checkout → order) within
+    [lo, hi), counted per visitor, not unrelated totals. Shared by Analytics and the Store overview."""
+    events = AnalyticsEvent.objects.filter(created_at__gte=lo, created_at__lt=hi).order_by('created_at', 'pk')
+    stages = ['product_view', 'cart_add', 'checkout', 'order']
+    visitors, counts = {}, [0, 0, 0, 0]
+    for visitor, kind in events.values_list('visitor', 'kind').iterator():
+        stage = visitors.get(visitor, 0)
+        if stage < len(stages) and kind == stages[stage]:
+            counts[stage] += 1
+            visitors[visitor] = stage + 1
+    return counts
+
+
 def build_report(filters, complete=False):
     start, end = filters['start'], filters['end']
     lo, hi = bounds(start, end)
@@ -208,16 +222,7 @@ def build_report(filters, complete=False):
             order_value=Sum('total_price')).order_by('-uses', 'coupon_code'))
     coupon_chart = chart('Coupon usage', 'bar', [r['coupon_code'] for r in coupon_rows[:10]], [r['uses'] for r in coupon_rows[:10]])
 
-    # Ordered stages in the same session and selected range, not unrelated totals.
-    events = AnalyticsEvent.objects.filter(created_at__gte=lo, created_at__lt=hi).order_by('created_at', 'pk')
-    stages = ['product_view', 'cart_add', 'checkout', 'order']
-    visitors = {}
-    funnel_counts = [0, 0, 0, 0]
-    for visitor, kind in events.values_list('visitor', 'kind').iterator():
-        stage = visitors.get(visitor, 0)
-        if stage < len(stages) and kind == stages[stage]:
-            funnel_counts[stage] += 1
-            visitors[visitor] = stage + 1
+    funnel_counts = journey_counts(lo, hi)
     funnel_labels = [label for _, label in AnalyticsEvent.KINDS]
     funnel_rows = [{'label': label, 'count': n,
         'percent': round(n / funnel_counts[0] * 100, 1) if funnel_counts[0] else 0}

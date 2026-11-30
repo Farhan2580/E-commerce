@@ -1,16 +1,17 @@
-/* Storefront atmosphere: quiet decoration, solid reading surfaces, finite motion. */
+/* Storefront atmosphere: quiet decoration, solid reading surfaces, finite motion.
+   No warm glow behind the page: plain light grey and white cards, as on the live site. */
 :root {
-    --ambient-warm: #ffb57730;
-    --ambient-cool: #c084fc1f;
+    --ambient-warm: transparent;
+    --ambient-cool: #93b8e91c;
     --ambient-dot: #9a775d22;
-    --ambient-edge: #ffb57738;
+    --ambient-edge: var(--line);
     --ambient-shadow: 0 10px 32px -22px #18223032;
 }
 html[data-theme='dark'] {
-    --ambient-warm: #ff9d4920;
-    --ambient-cool: #b197fc1a;
+    --ambient-warm: transparent;
+    --ambient-cool: #6593d41a;
     --ambient-dot: #d4b59e18;
-    --ambient-edge: #ffa85c35;
+    --ambient-edge: var(--line);
     --ambient-shadow: 0 14px 36px -22px #0009;
 }
 
@@ -49,7 +50,7 @@ body::after {
 }
 .gf-home-top .gf-carousel {
     border-color: var(--ambient-edge);
-    box-shadow: 0 20px 50px -35px #b55c2866, 0 2px 8px #18223005;
+    box-shadow: 0 20px 50px -35px #18223040, 0 2px 8px #18223005;
     animation: gf-stage-in .8s ease-out both;
 }
 .gf-banner:not(.gf-banner-upload) {
@@ -84,9 +85,6 @@ body::after {
     border-radius: 4px;
     background: linear-gradient(90deg, var(--orange), #ffb578);
     pointer-events: none;
-}
-.gf-home-sections > .gf-featured-categories {
-    background: radial-gradient(ellipse at 0% 0%, var(--hero-glow), transparent 55%), var(--paper);
 }
 .gf-home-sections > .gf-pastel-section {
     border-color: var(--ambient-edge);

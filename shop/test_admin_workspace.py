@@ -64,9 +64,10 @@ class AdminWorkspaceTests(TestCase):
         self.client.force_login(self.admin)
         page = self.client.get(reverse('admin:index'))
         counts = {stat['label']: stat['value'] for stat in page.context['store_admin_stats']}
-        self.assertEqual(counts['Low stock'], 1)
-        self.assertEqual(counts['Pending orders'], 1)
-        self.assertEqual(counts['Open service requests'], 1)
+        self.assertEqual(counts['Low stock'], '1')
+        self.assertEqual(counts['Waiting orders'], '1')
+        activity = {item['key']: item['count'] for item in page.context['activity_items']}
+        self.assertEqual(activity['serviceclaim'], 1)
         page = self.client.get(reverse('admin:shop_product_changelist'), {'inventory': 'low'})
         self.assertEqual([p.pk for p in page.context['cl'].queryset], [self.low.pk])
         self.variant.stock = 0

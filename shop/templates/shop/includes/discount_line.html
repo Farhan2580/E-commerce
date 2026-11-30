@@ -1,0 +1,16 @@
+{# Moving discount line above the header. Items: shop/discount_line.py · styles: cards.css · motion: ux.js #}
+{% with items=discount_line %}{% if items %}
+<aside class="gf-ticker" aria-label="Discounts and offers" data-ticker>
+    <p class="gf-ticker-live"><span class="gf-ticker-dot"></span>Live <span class="gf-ticker-live-word">deals</span></p>
+    <div class="gf-ticker-window">
+        <div class="gf-ticker-track">
+            <ul class="gf-ticker-list">{% for item in items %}{% include 'shop/includes/discount_line_item.html' %}{% endfor %}</ul>
+            <ul class="gf-ticker-list" data-ticker-copy aria-hidden="true">{% for item in items %}{% include 'shop/includes/discount_line_item.html' with copy=True %}{% endfor %}</ul>
+        </div>
+    </div>
+    <button type="button" class="gf-ticker-toggle" data-ticker-toggle aria-label="Pause the discount line" aria-pressed="false" hidden>
+        <svg class="gf-ticker-pause" viewBox="0 0 16 16" width="14" height="14" focusable="false" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
+        <svg class="gf-ticker-play" viewBox="0 0 16 16" width="14" height="14" focusable="false" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>
+    </button>
+</aside>
+{% endif %}{% endwith %}

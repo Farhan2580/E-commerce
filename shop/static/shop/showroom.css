@@ -13,8 +13,9 @@
     padding: clamp(22px, 3vw, 40px) clamp(18px, 3vw, 44px) clamp(16px, 2.4vw, 36px);
     border: 1px solid var(--ambient-edge, var(--line));
     border-radius: 28px;
-    background: linear-gradient(160deg, #fff3ea, #fdeff6 50%, #f5eeff);
-    box-shadow: 0 30px 60px -45px #7c3aed55, 0 2px 8px #18223008;
+    /* Plain white stage in the light theme, as the owner asked. */
+    background: #fff;
+    box-shadow: 0 24px 50px -40px #18223040, 0 2px 8px #18223008;
 }
 html[data-theme='dark'] .gf-showroom {
     --grid-line: #a78bfa26;
@@ -38,6 +39,8 @@ html[data-theme='dark'] .gf-showroom {
     animation: gf-orb 14s ease-in-out infinite alternate;
 }
 html[data-theme='dark'] .gf-showroom-backdrop i { opacity: .38; }
+/* The drifting colour light only shows in the dark theme; light stays white. */
+html:not([data-theme='dark']) .gf-showroom:not(.gf-showroom--video) .gf-showroom-backdrop { display: none; }
 .gf-showroom-backdrop i:nth-child(1) { left: -10%; top: -30%; background: var(--flow-1); }
 .gf-showroom-backdrop i:nth-child(2) { right: -12%; top: 5%; background: var(--flow-3); animation-duration: 17s; animation-direction: alternate-reverse; }
 .gf-showroom-backdrop i:nth-child(3) { left: 30%; bottom: -45%; background: var(--flow-5); animation-duration: 20s; }

@@ -34,7 +34,7 @@
         </div>
         <div class="gf-nav-actions"><button class="gf-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">◐</button><a class="gf-nav-link" href="{% url 'preorder' %}">Pre-order</a><a
                 class="gf-nav-link gf-offers-link" href="{% url 'offers' %}">Offers</a><a
-                class="gf-icon-link gf-wishlist-link" href="{% url 'wishlist' %}" aria-label="Wishlist, {{ wishlist_ids|length }} saved products">♡<small data-wishlist-count>{{ wishlist_ids|length }}</small></a><a
+                class="gf-icon-link gf-wishlist-link" href="{% url 'wishlist' %}" aria-label="Wishlist, {{ wishlist_ids|length }} saved products">♡<small class="gf-wishlist-count" data-wishlist-count{% if not wishlist_ids %} hidden{% endif %}>{{ wishlist_ids|length }}</small></a><a
                 class="gf-icon-link gf-cart" href="{% url 'cart_view' %}" data-open-cart aria-label="Cart, {{ cart_count }} items">
             <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path d="m3 3 2 2 2 12h12l2-9H6"/>

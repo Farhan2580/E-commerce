@@ -5,9 +5,9 @@
     --muted: #667085;
     --line: #E5E9F2;
     --paper: #FFFFFF;
-    --surface: #FBF8F6;
-    --lavender: #F6EEFF;
-    --sky: #FFF1E8;
+    --surface: #F7F8FC;
+    --lavender: #EEE9FF;
+    --sky: #E8F4FF;
     --mint: #E6F7EF;
     --peach: #FFF0E5;
     --hero-glow: #FF7A181A;
@@ -25,7 +25,7 @@ html[data-theme='dark'] {
     --line: #3C485C;
     --orange-dark: #FFAD70;
     --lavender: #35304F;
-    --sky: #3A2A45;
+    --sky: #263B50;
     --mint: #253E36;
     --peach: #493429;
     --hero-glow: #FF7A1814;

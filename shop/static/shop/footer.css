@@ -166,3 +166,77 @@ body:has(dialog[open]) .gf-compare-bar { display:none; }
     .gf-footer-v2 .gf-footer-bottom { flex-direction: column; align-items: flex-start; }
     .gf-footer-v2 .gf-footer-payments { flex-direction: column; align-items: flex-start; }
 }
+
+/* Bottom row: "We accept" and the copyright read clearly on the navy. */
+.gf-footer-v2 .gf-footer-bottom { color: #C5CEDB; }
+.gf-footer-v2 .gf-footer-payments > strong { color: #fff; font-weight: 700; }
+
+/* End of the page (footer.js adds .gf-footer-end): the WhatsApp greeting folds
+   into the round portrait and the compare button fades out, so neither covers
+   the payment badges or the policy links. Both return on scrolling up. On wider
+   screens the bottom row also keeps clear of the portrait's corner. */
+.gf-compare-bar { transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+.gf-footer-end .gf-compare-bar { opacity: 0; visibility: hidden; transform: translateY(10px); }
+.gf-footer-end .gf-whatsapp-message,
+.gf-footer-end .gf-whatsapp-dismiss { display: none; }
+@media (min-width: 641px) {
+    .gf-has-whatsapp .gf-footer-v2 .gf-footer-bottom { padding-right: 76px; }
+}
+/* Wide screens: the portrait needs 92px from the window edge; the page margin
+   already gives some or all of that. */
+@media (min-width: 1201px) {
+    .gf-has-whatsapp .gf-footer-v2 .gf-footer-bottom { padding-right: max(0px, 92px - max((100% - 1440px) / 2, 40px)); }
+}
+@media (prefers-reduced-motion: reduce) { .gf-compare-bar { transition: none; } }
+
+/* ---------- Footer polish: the site's coral, orange and purple flowing through
+   the navy, with gentle motion on hover. Colours come from the footer's flow set
+   in motion.css (.gf-footer-refresh), so they read well on navy. ---------- */
+.gf-footer-refresh.gf-footer-v2 {
+    background-image:
+        radial-gradient(ellipse 45% 70% at 0% 0%, #ff6a4d17, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 100% 100%, #c66bf71a, transparent 70%),
+        linear-gradient(150deg, transparent, #0b14254d);
+}
+/* The top edge: a thin line of the flowing gradient with a soft glow. */
+.gf-footer-v2::before {
+    background: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
+    background-size: 300% 100%;
+    box-shadow: 0 0 22px 1px #ff8a3340;
+    animation: gf-current 9s linear infinite;
+}
+/* Column headings: a gradient bar that stretches when the column is hovered. */
+.gf-footer-v2 .gf-footer-section summary::after {
+    background: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3));
+    border-radius: 2px;
+    transition: width .3s ease;
+}
+.gf-footer-v2 .gf-footer-section:hover summary::after,
+.gf-footer-v2 .gf-footer-section:focus-within summary::after { width: 52px; }
+/* Links nudge forward and warm up on hover. */
+.gf-footer-v2 .gf-footer-links a:not(.gf-brand) { transition: color .15s ease, transform .2s ease; }
+.gf-footer-v2 .gf-footer-links a:not(.gf-brand):hover { transform: translateX(4px); }
+/* Contact icons sit on small tinted tiles. */
+.gf-footer-v2 .gf-footer-contact dt { gap: 12px; }
+.gf-footer-v2 .gf-footer-contact dt svg {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff6a4d2e, #c66bf72e);
+    color: #ff994c;
+}
+.gf-footer-v2 .gf-footer-contact dd { margin-left: 46px; }
+.gf-footer-v2 .gf-footer-contact > div { margin-bottom: 14px; }
+/* Social buttons lift with a coloured glow. */
+.gf-footer-refresh .gf-footer-social a { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease; }
+.gf-footer-refresh .gf-footer-social a:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -10px #ff8a33b3; }
+.gf-footer-refresh .gf-footer-social .gf-whatsapp:hover { box-shadow: 0 10px 20px -10px #12c45ecc; }
+/* Payment badges: a touch softer. */
+.gf-footer-refresh .gf-footer-payment { border-radius: 12px; border-color: transparent; box-shadow: 0 8px 20px -14px #000c; }
+@media (prefers-reduced-motion: reduce) {
+    .gf-footer-v2::before { animation: none; }
+    .gf-footer-v2 .gf-footer-links a:not(.gf-brand):hover,
+    .gf-footer-refresh .gf-footer-social a:hover { transform: none; }
+}

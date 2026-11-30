@@ -51,8 +51,11 @@ def cart_count(request):
     from .services import comparison_ids, normalized_cart, settings_for_store
     from .models import Category, Wishlist
     from .support import support_context
+    from .discount_line import discount_line
     store = settings_for_store()
     return {'commerce_preview': getattr(settings, 'COMMERCE_PREVIEW', False),
+            # Called only by the storefront template, so admin pages skip the queries.
+            'discount_line': lambda: discount_line(store),
             'cart_count': sum(normalized_cart(request.session).values()),
             'nav_categories': navigation_categories(),
             **support_context(request, store),

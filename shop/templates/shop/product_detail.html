@@ -9,7 +9,7 @@
             / {{ product.name }}</nav>
         <div class="gf-product-detail">
             <section class="gf-gallery" aria-label="Product images">
-                <div class="gf-main-image">{% if gallery_images %}<a href="{{ gallery_images.0.url }}" data-gallery-zoom aria-label="Enlarge {{ product.name }} image"><img id="detail-image" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt }}" width="600" height="600" fetchpriority="high"></a>{% else %}<span>Image coming soon</span>{% endif %}</div>
+                <div class="gf-main-image">{% if gallery_images %}<a href="{{ gallery_images.0.url }}" data-gallery-zoom aria-label="Enlarge {{ product.name }} image"><img id="detail-image" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt }}" width="600" height="600" fetchpriority="high"></a>{% else %}{% include 'shop/includes/photo_placeholder.html' %}{% endif %}</div>
                 {% if gallery_images %}<div class="gf-gallery-toolbar"><span data-gallery-counter aria-live="polite">1 / {{ gallery_images|length }}</span><span>Click image to enlarge</span></div>
                 <div class="gf-thumbnails" aria-label="Choose product image">{% for image in gallery_images %}<a href="{{ image.url }}" data-gallery-image="{{ image.url }}" {% if forloop.first %}aria-current="true"{% endif %} aria-label="View product image {{ forloop.counter }}: {{ image.alt }}"><img src="{{ image.url }}" alt="{{ image.alt }}" width="80" height="80" loading="lazy"></a>{% endfor %}</div>{% endif %}
                 {% if product.video or product.youtube_video_id %}<figure class="gf-product-video" id="product-video">

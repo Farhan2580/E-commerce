@@ -44,6 +44,42 @@
         });
     }
 
+    // Discount line: loops at a steady reading speed and pauses on hover, keyboard
+    // focus, the pause button, or once scrolled out of view. Visitors who ask for
+    // less motion keep a still strip they can scroll sideways.
+    document.querySelectorAll('[data-ticker]').forEach(ticker => {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const view = ticker.querySelector('.gf-ticker-window');
+        const track = ticker.querySelector('.gf-ticker-track');
+        const list = track.querySelector('.gf-ticker-list');
+        const copy = track.querySelector('[data-ticker-copy]');
+        const toggle = ticker.querySelector('[data-ticker-toggle]');
+        const SPEED = 55; // pixels per second
+        const fit = () => {
+            const width = list.getBoundingClientRect().width;
+            if (!width) return;
+            // Enough copies to cover the strip, so no gap opens before the loop repeats.
+            const needed = Math.ceil(view.clientWidth / width);
+            for (let count = track.querySelectorAll('[data-ticker-copy]').length; count < needed; count++) {
+                track.append(copy.cloneNode(true));
+            }
+            ticker.style.setProperty('--ticker-shift', `${width}px`);
+            ticker.style.setProperty('--ticker-duration', `${(width / SPEED).toFixed(1)}s`);
+        };
+        ticker.classList.add('is-moving');
+        fit();
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+            toggle.setAttribute('aria-pressed', String(ticker.classList.toggle('is-paused')));
+        });
+        let timer = 0;
+        addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(fit, 150); });
+        document.fonts?.ready.then(fit);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => ticker.classList.toggle('is-idle', !entry.isIntersecting)).observe(ticker);
+        }
+    });
+
     // The header slims down once the visitor scrolls into the page; the gap
     // between the two thresholds stops it flickering at the boundary.
     const header = document.querySelector('.gf-header');

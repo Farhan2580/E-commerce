@@ -1,6 +1,34 @@
 {% extends 'admin/base_site.html' %}
-{% block content %}<p><a href="{% url 'catalog_transfer' %}">Catalog CSV import / export</a> · <a href="{% url 'admin:shop_catalogactivity_changelist' %}">Price, stock & status activity</a> · <a href="{% url 'admin:shop_serviceclaim_changelist' %}">Open service requests ({{ open_claims }})</a></p>
-<h2>Sales and refunds (BDT · all time)</h2><p>Delivered paid merchandise subtotal: {{ sales }} · Collected order totals: {{ collected }} · Recorded completed refunds: {{ refund_total }} · Net collected: {{ net_collected }}</p><p>Collected totals include delivery and discounts. Refund records are entered from completed merchant refunds; this screen does not send money.</p>
-<h2>Low stock / out of stock</h2><table><thead><tr><th>Product / option</th><th>Stock</th></tr></thead><tbody>{% for p in low_products %}<tr><td><a href="{% url 'admin:shop_product_change' p.pk %}">{{ p.name }}</a></td><td>{{ p.stock }}</td></tr>{% endfor %}{% for v in low_variants %}<tr><td><a href="{% url 'admin:shop_product_change' v.product_id %}">{{ v }}</a></td><td>{{ v.stock }}</td></tr>{% endfor %}</tbody></table>
-<h2>Pending fulfillment · oldest first (up to 50)</h2><table><thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Payment</th></tr></thead><tbody>{% for o in pending %}<tr><td><a href="{% url 'admin:shop_order_change' o.pk %}">#{{ o.pk }}</a></td><td>{{ o.date_ordered }}</td><td>{{ o.get_status_display }}</td><td>{{ o.get_payment_status_display }}</td></tr>{% empty %}<tr><td>No pending fulfillment.</td></tr>{% endfor %}</tbody></table>
-{% if payments %}<h2>Current payment attempts · reconciliation</h2><table><thead><tr><th>Status</th><th>Count</th><th>Amount BDT</th></tr></thead><tbody>{% for row in payments %}<tr><td>{{ row.status }}</td><td>{{ row.count }}</td><td>{{ row.total }}</td></tr>{% endfor %}</tbody></table><h3>Review / inconsistent status</h3>{% for attempt in payment_issues %}<p><a href="{% url 'admin:shop_order_change' attempt.order_id %}">Order #{{ attempt.order_id }}</a> · Attempt {{ attempt.status }} · Order {{ attempt.order.payment_status }} · {{ attempt.amount }}</p>{% empty %}<p>No flagged current attempts.</p>{% endfor %}{% endif %}{% endblock %}
+{% load admin_money %}
+{% block content %}
+<div class="gf-ops">
+  <nav class="gf-ops-links" aria-label="Related tools"><a href="{% url 'catalog_transfer' %}">Catalog CSV import / export</a><a href="{% url 'admin:shop_catalogactivity_changelist' %}">Price, stock &amp; status activity</a><a href="{% url 'admin:shop_serviceclaim_changelist' %}">Open service requests ({{ open_claims }})</a></nav>
+
+  <section class="gf-ops-card" aria-labelledby="ops-money">
+    <h2 id="ops-money">Sales and refunds <small>BDT · all time</small></h2>
+    <dl class="gf-ops-figures">
+      <div><dt>Delivered paid merchandise subtotal</dt><dd>{{ sales|taka }}</dd></div>
+      <div><dt>Collected order totals</dt><dd>{{ collected|taka }}</dd></div>
+      <div><dt>Recorded completed refunds</dt><dd>{{ refund_total|taka }}</dd></div>
+      <div><dt>Net collected</dt><dd>{{ net_collected|taka }}</dd></div>
+    </dl>
+    <p class="gf-ops-note">Collected totals include delivery and discounts. Refund records are entered from completed merchant refunds; this screen does not send money.</p>
+  </section>
+
+  <section class="gf-ops-card" aria-labelledby="ops-stock">
+    <h2 id="ops-stock">Low stock / out of stock</h2>
+    <div class="gf-ops-table"><table><thead><tr><th>Product / option</th><th>Stock</th></tr></thead><tbody>{% for p in low_products %}<tr><td><a href="{% url 'admin:shop_product_change' p.pk %}">{{ p.name }}</a></td><td>{{ p.stock }}</td></tr>{% endfor %}{% for v in low_variants %}<tr><td><a href="{% url 'admin:shop_product_change' v.product_id %}">{{ v }}</a></td><td>{{ v.stock }}</td></tr>{% endfor %}{% if not low_products and not low_variants %}<tr><td colspan="2">Nothing is low on stock.</td></tr>{% endif %}</tbody></table></div>
+  </section>
+
+  <section class="gf-ops-card" aria-labelledby="ops-pending">
+    <h2 id="ops-pending">Pending fulfillment <small>oldest first · up to 50</small></h2>
+    <div class="gf-ops-table"><table><thead><tr><th>Order</th><th>Placed</th><th>Status</th><th>Payment</th></tr></thead><tbody>{% for o in pending %}<tr><td><a href="{% url 'admin:shop_order_change' o.pk %}">#{{ o.pk }}</a></td><td>{{ o.date_ordered|date:'j M Y, g:i a' }}</td><td><span class="gf-ov-status gf-status-{{ o.status }}">{{ o.get_status_display }}</span></td><td>{{ o.get_payment_status_display }}</td></tr>{% empty %}<tr><td colspan="4">No pending fulfillment.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+
+  {% if payments %}<section class="gf-ops-card" aria-labelledby="ops-payments">
+    <h2 id="ops-payments">Current payment attempts <small>reconciliation</small></h2>
+    <div class="gf-ops-table"><table><thead><tr><th>Status</th><th>Count</th><th>Amount</th></tr></thead><tbody>{% for row in payments %}<tr><td>{{ row.status }}</td><td>{{ row.count }}</td><td>{{ row.total|taka }}</td></tr>{% endfor %}</tbody></table></div>
+    <h3>Review / inconsistent status</h3>{% for attempt in payment_issues %}<p><a href="{% url 'admin:shop_order_change' attempt.order_id %}">Order #{{ attempt.order_id }}</a> · Attempt {{ attempt.status }} · Order {{ attempt.order.payment_status }} · {{ attempt.amount|taka }}</p>{% empty %}<p>No flagged current attempts.</p>{% endfor %}
+  </section>{% endif %}
+</div>
+{% endblock %}

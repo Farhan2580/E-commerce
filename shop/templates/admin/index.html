@@ -4,15 +4,89 @@
 {% block content_title %}{% endblock %}
 {% block breadcrumbs %}{% endblock %}
 {% block content %}
-<div class="gf-admin-overview">
-  {% if store_admin_tools.analytics %}<a class="gf-admin-analytics-entry" href="{% url 'admin:analytics' %}"><span><strong>▥ Analytics</strong><small>Sales, customers, inventory and profit — explore your store in charts.</small></span><span aria-hidden="true">Open dashboard ↗</span></a>{% endif %}
-  <header class="gf-admin-hero"><div><span class="gf-admin-eyebrow">YOUR WORKSPACE</span><h1>Store overview</h1><p>Manage the catalog. Keep orders moving. Update your storefront.</p></div><a class="gf-admin-button gf-admin-button-secondary" href="{{ site_url }}">View storefront <span aria-hidden="true">↗</span></a></header>
-  {% if store_admin_stats %}<section class="gf-admin-stats" aria-label="Store status">{% for stat in store_admin_stats %}<a class="gf-admin-stat{% if stat.attention %} gf-admin-stat-attention{% endif %}" href="{{ stat.url }}"><span>{{ stat.label }}</span><strong>{{ stat.value }}</strong><small>{{ stat.note }} <span aria-hidden="true">↗</span></small></a>{% endfor %}</section>{% endif %}
-  <section class="gf-admin-quick" aria-label="Quick actions"><span>Quick actions</span>{% if perms.shop.add_product %}<a href="{% url 'admin:shop_product_add' %}">+ Add product</a>{% endif %}{% if perms.shop.view_order or perms.shop.change_order %}<a href="{% url 'admin:shop_order_changelist' %}">Manage orders</a>{% endif %}{% if store_admin_tools.operations %}<a href="{% url 'store_dashboard' %}">Store operations</a>{% endif %}{% if store_admin_tools.csv %}<a href="{% url 'catalog_transfer' %}">CSV import / export</a>{% endif %}</section>
+<div class="gf-admin-overview gf-ov">
+  <header class="gf-ov-hero">
+    <div class="gf-ov-head">
+      <div><span class="gf-ov-eyebrow">GADGETFLOW · STORE OVERVIEW</span><h1>{{ overview_greeting }} <span aria-hidden="true">👋</span></h1><p>{{ overview_today|date:'l, j F' }} · here's what needs you today</p></div>
+      <div class="gf-ov-actions">
+        {% if perms.shop.add_product %}<a class="gf-ov-btn gf-ov-btn-main" href="{% url 'admin:shop_product_add' %}">+ Add product</a>{% endif %}
+        {% if perms.shop.add_tickermessage %}<a class="gf-ov-btn" href="{% url 'admin:shop_tickermessage_add' %}"><span aria-hidden="true">📣</span> Discount message</a>{% endif %}
+        {% if store_admin_tools.analytics %}<a class="gf-ov-btn" href="{% url 'admin:analytics' %}"><span aria-hidden="true">📈</span> Analytics</a>{% endif %}
+        <a class="gf-ov-btn" href="{{ site_url }}">View shop <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    {% if store_admin_stats %}<section class="gf-ov-stats" aria-label="Store status">{% for stat in store_admin_stats %}
+      <a class="gf-ov-stat{% if stat.attention %} is-warn{% endif %}" href="{{ stat.url }}"><span class="gf-ov-stat-top">{{ stat.label }}<b aria-hidden="true">{% if stat.icon == 'bag' %}🛍{% elif stat.icon == 'box' %}📦{% elif stat.icon == 'alert' %}⚠️{% else %}✨{% endif %}</b></span><strong>{{ stat.value }}</strong><small>{{ stat.note }}</small></a>{% endfor %}
+    </section>{% endif %}
+  </header>
+
+  {% if order_steps %}<section class="gf-ov-card gf-ov-steps-card" aria-labelledby="ov-steps">
+    <h2 id="ov-steps"><b aria-hidden="true">🚚</b>Order steps<small>Click a step to see its orders</small></h2>
+    <ol class="gf-ov-steps">{% for step in order_steps %}<li><a class="gf-ov-step{% if step.count %} has-orders{% endif %}" href="{{ step.url }}"><strong>{{ step.count }}</strong><span>{{ step.label }}</span></a></li>{% endfor %}</ol>
+  </section>{% endif %}
+
+  <div class="gf-ov-grid">
+    <div class="gf-ov-col">
+      {% if attention_items or perms.shop.view_product %}<section class="gf-ov-card" aria-labelledby="ov-attention">
+        <h2 id="ov-attention"><b aria-hidden="true">🩺</b>Needs your attention{% if attention_items %}<small>{{ attention_items|length }} thing{{ attention_items|length|pluralize }} to check</small>{% endif %}</h2>
+        {% for item in attention_items %}<a class="gf-ov-row" href="{{ item.url }}"><span class="gf-ov-dot gf-tone-{% cycle '1' '2' '3' '4' %}" aria-hidden="true">{% if item.key == 'no_photo' %}🖼{% elif item.key == 'no_stock' %}📦{% elif item.key == 'no_cost' %}💰{% elif item.key == 'below_cost' %}📉{% elif item.key == 'open_offers' %}🏷{% else %}🧾{% endif %}</span><span class="gf-ov-text">{{ item.label|capfirst }}<small>{{ item.reason }}</small></span><em class="gf-ov-count">{{ item.count }}</em><span class="gf-ov-go" aria-hidden="true">›</span></a>
+        {% empty %}<p class="gf-ov-clear"><span aria-hidden="true">✅</span> All clear — nothing needs fixing right now.</p>{% endfor %}
+      </section>{% endif %}
+
+      {% if shoppers %}<section class="gf-ov-card" aria-labelledby="ov-shoppers">
+        <h2 id="ov-shoppers"><b aria-hidden="true">🛒</b>Today's shoppers{% if store_admin_tools.analytics %}<a href="{% url 'admin:analytics' %}">Shopping journey ↗</a>{% endif %}</h2>
+        {% if shoppers.has_data %}<ol class="gf-ov-funnel">{% for step in shoppers.steps %}<li><span class="gf-ov-funnel-label">{{ step.label }}</span><span class="gf-ov-funnel-bar"><i style="width: {{ step.percent }}%"></i></span><strong>{{ step.count }}</strong><small>{% if forloop.first %}people{% else %}{{ step.percent }}%{% endif %}</small></li>{% endfor %}</ol>
+        <p class="gf-ov-note">Each person is counted once per step, in order, exactly like Analytics.</p>
+        {% else %}<div class="gf-ov-empty"><strong>No shopper activity yet today</strong><span>Product views, bag adds and checkouts appear here as they happen.</span></div>{% endif %}
+      </section>{% endif %}
+
+      {% if sales %}<section class="gf-ov-card" aria-labelledby="ov-sales">
+        <h2 id="ov-sales"><b aria-hidden="true">📈</b>Sales, last 30 days{% if store_admin_tools.analytics %}<a href="{% url 'admin:analytics' %}">Open Analytics ↗</a>{% endif %}</h2>
+        {% if sales.has_sales %}<p class="gf-ov-total"><strong>{{ sales.total_text }}</strong> delivered order value <small>includes delivery · before refunds</small></p>
+        <svg class="gf-ov-chart" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Daily delivered order value from {{ sales.first_label }} to {{ sales.last_label }}"><defs><linearGradient id="ov-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#C2255C" stop-opacity=".28"/><stop offset="1" stop-color="#C2255C" stop-opacity="0"/></linearGradient><linearGradient id="ov-line" x1="0" x2="1"><stop offset="0" stop-color="#C2410C"/><stop offset=".5" stop-color="#C2255C"/><stop offset="1" stop-color="#6741D9"/></linearGradient></defs><polygon points="0,80 {{ sales.points }} 300,80" fill="url(#ov-fill)"/><polyline points="{{ sales.points }}" fill="none" stroke="url(#ov-line)" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+        <p class="gf-ov-axis"><span>{{ sales.first_label }}</span><span>{{ sales.last_label }}</span></p>
+        {% else %}<div class="gf-ov-empty"><strong>No delivered sales in the last 30 days</strong><span>The chart fills in as orders are marked delivered.</span></div>{% endif %}
+      </section>
+      <section class="gf-ov-card" aria-labelledby="ov-best">
+        <h2 id="ov-best"><b aria-hidden="true">🏆</b>Best sellers this month</h2>
+        {% for row in best_sellers %}<p class="gf-ov-row"><span class="gf-ov-rank">{{ forloop.counter }}</span><span class="gf-ov-text">{{ row.name }}</span><em class="gf-ov-count">{{ row.units }} sold</em></p>
+        {% empty %}<div class="gf-ov-empty"><strong>No delivered sales this month yet</strong><span>Products appear here once their orders are delivered.</span></div>{% endfor %}
+      </section>{% endif %}
+    </div>
+
+    <div class="gf-ov-col">
+      {% if sales %}<section class="gf-ov-card" aria-labelledby="ov-orders">
+        <h2 id="ov-orders"><b aria-hidden="true">🧾</b>Latest orders<a href="{% url 'admin:shop_order_changelist' %}">See all →</a></h2>
+        {% for order in latest_orders %}<div class="gf-ov-row gf-ov-order"><a class="gf-ov-text" href="{{ order.url }}"><b>#{{ order.pk }}</b> {{ order.name }}<small>{{ order.date|date:'j M, g:i a' }} · {{ order.method }}</small></a><strong class="gf-ov-money">{{ order.total }}</strong><span class="gf-ov-status gf-status-{{ order.status_code }}">{{ order.status }}</span>
+          {% if can_advance_orders %}{% if order.next_code %}<form class="gf-ov-step-form" method="post" action="{% url 'admin:order_next_step' order.pk %}">{% csrf_token %}<input type="hidden" name="from" value="{{ order.status_code }}"><button type="submit" class="gf-ov-step-btn">{{ order.next_label }} →</button></form>{% elif order.ship_url %}<a class="gf-ov-step-btn is-link" href="{{ order.ship_url }}">Add courier &amp; ship →</a>{% endif %}{% endif %}</div>
+        {% empty %}<div class="gf-ov-empty"><strong>No orders yet</strong><span>New orders appear here first.</span></div>{% endfor %}
+      </section>{% endif %}
+
+      {% if most_viewed is not None %}<section class="gf-ov-card" aria-labelledby="ov-viewed">
+        <h2 id="ov-viewed"><b aria-hidden="true">👀</b>Most viewed this week</h2>
+        {% for row in most_viewed %}<a class="gf-ov-row" href="{{ row.url }}"><span class="gf-ov-rank">{{ forloop.counter }}</span><span class="gf-ov-text">{{ row.name }}<small>{{ row.viewers }} {{ row.viewers|pluralize:'person,people' }} viewed · {{ row.units }} ordered</small></span>{% if not row.units %}<span class="gf-ov-status gf-status-awaiting_payment">No orders yet</span>{% endif %}<span class="gf-ov-go" aria-hidden="true">›</span></a>
+        {% empty %}<div class="gf-ov-empty"><strong>No product views in the last 7 days</strong><span>Products customers look at most will appear here.</span></div>{% endfor %}
+      </section>{% endif %}
+
+      {% if discount_line_summary %}<section class="gf-ov-card" aria-labelledby="ov-ticker">
+        <h2 id="ov-ticker"><b aria-hidden="true">📣</b>Discount line now{% if perms.shop.add_tickermessage %}<a href="{{ discount_line_summary.add_url }}">+ Add message</a>{% endif %}</h2>
+        {% if discount_line_summary.items %}<div class="gf-ov-strip" aria-label="Items in the discount line"><span class="gf-ov-live">● LIVE</span>{% for item in discount_line_summary.items %}<span>{{ item.text }}{% if item.label %} <i>{{ item.label }}</i>{% endif %}</span>{% endfor %}</div>{% endif %}
+        <p class="gf-ov-note">{% if discount_line_summary.on %}On · showing {{ discount_line_summary.shown }} of {{ discount_line_summary.discounted }} discounted product{{ discount_line_summary.discounted|pluralize }} · {{ discount_line_summary.messages }} message{{ discount_line_summary.messages|pluralize }}{% else %}Off — switch it on under Store configuration.{% endif %}</p>
+      </section>{% endif %}
+
+      <section class="gf-ov-card" id="overview-activity" aria-labelledby="ov-activity">
+        <h2 id="ov-activity"><b aria-hidden="true">🔔</b>New activity</h2>
+        {% for item in activity_items %}<a class="gf-ov-row" href="{{ item.url }}"><span class="gf-ov-text">{{ item.label|capfirst }}</span><em class="gf-ov-count">{{ item.count }}</em><span class="gf-ov-go" aria-hidden="true">›</span></a>{% endfor %}
+        {% for review in latest_reviews %}<a class="gf-ov-row" href="{{ review.url }}"><span class="gf-ov-text">Review: {{ review.rating }}★ {{ review.product }}<small>{{ review.date|date:'j M Y' }}</small></span><span class="gf-ov-go" aria-hidden="true">›</span></a>{% endfor %}
+        {% if not activity_items and not latest_reviews %}<p class="gf-ov-clear">Nothing new right now.</p>{% endif %}
+      </section>
+    </div>
+  </div>
+
   <div class="gf-admin-directory-heading"><div><span class="gf-admin-eyebrow">ADMIN DIRECTORY</span><h2>Everything in its place</h2></div><div class="gf-admin-search"><label for="gf-admin-directory-search">Find a tool</label><input id="gf-admin-directory-search" type="search" placeholder="Try products, delivery, warranty…" data-admin-directory-search aria-controls="gf-admin-directory"></div></div>
-  <div id="gf-admin-directory" class="gf-admin-directory">{% for section in store_admin_groups %}<section class="gf-admin-section" data-admin-section><header><span class="gf-admin-section-number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span><div><h2>{{ section.title }}</h2><p>{{ section.description }}</p></div></header><ul>{% for model in section.models %}<li data-admin-tool><div><a class="gf-admin-tool-name" href="{{ model.url }}">{{ model.name }} <span aria-hidden="true">↗</span></a><p>{{ model.description }}</p></div>{% if model.add_url %}<a class="gf-admin-add" href="{{ model.add_url }}" aria-label="Add {{ model.name }}">+</a>{% endif %}</li>{% endfor %}</ul></section>{% empty %}<p class="gf-admin-empty">No tools are assigned to this account. Ask an administrator to assign the required permissions.</p>{% endfor %}</div>
+  <div id="gf-admin-directory" class="gf-admin-directory">{% for section in store_admin_groups %}<section class="gf-admin-section" data-admin-section><header><span class="gf-admin-section-number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span><div><h2>{{ section.title }}</h2><p>{{ section.description }}</p></div></header><ul>{% for model in section.models %}<li data-admin-tool><div><a class="gf-admin-tool-name" href="{{ model.url }}"><span aria-hidden="true">{{ model.icon }}</span> {{ model.name }}</a><p>{{ model.description }}</p></div>{% if model.add_url %}<a class="gf-admin-add" href="{{ model.add_url }}" aria-label="Add {{ model.name }}">+</a>{% endif %}</li>{% endfor %}</ul></section>{% empty %}<p class="gf-admin-empty">No tools are assigned to this account. Ask an administrator to assign the required permissions.</p>{% endfor %}</div>
   <p class="gf-admin-empty" data-admin-directory-empty hidden role="status">No matching tools. Try a different name.</p>
-  <section class="gf-admin-bottom"><article class="gf-admin-guide"><span class="gf-admin-eyebrow">HOW THINGS CONNECT</span><h2>A simple editing order</h2><ol><li><strong>Set up the catalog</strong><span>Category → Brand → Product → options, photos and warranty.</span></li><li><strong>Connect the storefront</strong><span>Use Main navigation and Homepage collections to link existing catalog data.</span></li><li><strong>Handle customer orders</strong><span>Check payment evidence, update fulfillment, then review requests in Customer support.</span></li></ol></article><article class="gf-admin-recent"><span class="gf-admin-eyebrow">YOUR WORK</span><h2>Recent actions</h2>{% get_admin_log 5 as admin_log for_user user %}<ul>{% for entry in admin_log %}<li>{% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<small>{{ entry.content_type.name|capfirst }} · {{ entry.action_time|date:'d M, H:i' }}</small></li>{% empty %}<li>Your recent Admin edits will appear here.</li>{% endfor %}</ul></article></section>
+  <section class="gf-admin-bottom"><article class="gf-admin-recent"><span class="gf-admin-eyebrow">YOUR WORK</span><h2>Recent actions</h2>{% get_admin_log 5 as admin_log for_user user %}<ul>{% for entry in admin_log %}<li>{% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}<small>{{ entry.content_type.name|capfirst }} · {{ entry.action_time|date:'d M, H:i' }}</small></li>{% empty %}<li>Your recent Admin edits will appear here.</li>{% endfor %}</ul></article></section>
 </div>
 {% endblock %}
 {% block sidebar %}{% endblock %}

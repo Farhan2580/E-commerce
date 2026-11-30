@@ -32,6 +32,7 @@ SECTIONS = (
         ('shop.Banner', 'Homepage banners', 'Hero images, headlines and destination links.'),
         ('shop.HomeSection', 'Homepage collections', 'Curate product sections and their display order.'),
         ('shop.Offer', 'Offer pages', 'Promotional cards and linked catalog products.'),
+        ('shop.TickerMessage', 'Discount line messages', 'Short notes in the moving strip at the top of every page.'),
         ('shop.FooterGroup', 'Footer directory', 'Footer category, brand and collection links.'),
         ('shop.InformationPage', 'Information & policies', 'Publish shipping, returns, warranty and business pages.'),
         ('shop.FAQ', 'FAQs', 'Published questions and approved answers.'),
@@ -55,6 +56,18 @@ SECTIONS = (
 )
 
 
+
+# Sidebar icons, decorative only (hidden from screen readers).
+ICONS = {
+    'Product': '📦', 'Category': '🗂️', 'Brand': '🏷️', 'ProductWarranty': '🛡️', 'ProductPurpose': '🧭', 'Compatibility': '🔌',
+    'PCComponent': '🖥️', 'Order': '🧾', 'Preorder': '⏳', 'DeliveryZone': '🚚', 'ManualPaymentClaim': '💳', 'RefundRecord': '↩️',
+    'Coupon': '🎟️', 'ServiceClaim': '🛠️', 'SupportRequest': '💬', 'ProductQuestion': '❓', 'Review': '⭐', 'StockAlert': '🔔',
+    'PriceAlert': '📉', 'NavigationItem': '🧭', 'Banner': '🖼️', 'HomeSection': '🏠', 'Offer': '🎁', 'TickerMessage': '📣',
+    'FooterGroup': '🔗', 'InformationPage': '📄', 'FAQ': '💡', 'StoreSettings': '⚙️', 'BusinessLink': '📱', 'Outlet': '📍',
+    'User': '👤', 'Group': '👥', 'CatalogActivity': '📜', 'OrderItem': '🧺', 'CouponRedemption': '🎫', 'Wishlist': '♡',
+    'SavedAddress': '🏡',
+}
+
 def grouped_navigation(app_list, request_path=''):
     available = {f'{app["app_label"]}.{model["object_name"]}': model
                  for app in app_list for model in app['models']}
@@ -64,14 +77,14 @@ def grouped_navigation(app_list, request_path=''):
         for label, name, help_text in entries:
             model = available.pop(label, None)
             if model is not None:
-                model = {**model, 'name': name, 'description': help_text}
+                model = {**model, 'name': name, 'description': help_text, 'icon': ICONS.get(model['object_name'], '•')}
                 model['url'] = model.get('admin_url') or model.get('add_url')
                 model['current'] = bool(model.get('admin_url') and request_path.startswith(model['admin_url']))
                 models.append(model)
         if models:
             groups.append({'key': key, 'title': title, 'description': description, 'models': models})
     if available:
-        models = [{**model, 'url': model.get('admin_url') or model.get('add_url'),
+        models = [{**model, 'url': model.get('admin_url') or model.get('add_url'), 'icon': ICONS.get(model['object_name'], '•'),
                    'description': 'Additional registered administration tool.'} for model in available.values()]
         groups.append({'key': 'other', 'title': 'Other tools', 'description': 'Additional registered tools.', 'models': models})
     return groups

@@ -327,6 +327,29 @@ class Offer(models.Model):
             raise ValidationError({'ends_at': 'End must be after the start.'})
 
 
+class TickerMessage(models.Model):
+    """A short note in the moving discount line at the top of every page. Live
+    messages run first, then the products that are on discount."""
+    text = models.CharField(max_length=140, help_text='For example: Free delivery inside Dhaka this week.')
+    link = models.CharField(max_length=500, blank=True, validators=[validate_store_link],
+                            help_text='Optional page to open, such as /offers/ or an https:// address.')
+    is_active = models.BooleanField('Show', default=True)
+    starts_at = models.DateTimeField(null=True, blank=True, help_text='Blank shows it straight away.')
+    ends_at = models.DateTimeField(null=True, blank=True, help_text='Blank keeps it until you switch it off.')
+    position = models.PositiveIntegerField(default=0, help_text='Lower numbers run first.')
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = 'discount line message'
+
+    def __str__(self):
+        return self.text
+
+    def clean(self):
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError({'ends_at': 'End must be after the start.'})
+
+
 class Preorder(models.Model):
     status = models.CharField(max_length=20, default='requested', choices=[(x, x.replace('_', ' ').title()) for x in ['requested', 'confirmed', 'ordered', 'in_transit', 'ready', 'completed', 'cancelled']])
     estimated_arrival = models.DateField(null=True, blank=True)
@@ -504,6 +527,8 @@ class StoreSettings(models.Model):
     shipping_policy = models.TextField(blank=True)
     showroom_video = models.FileField(upload_to='showroom_videos/', blank=True, validators=[validate_video_file],
                                       help_text=VIDEO_HELP + ' Optional. Plays silently behind the 3D showroom at the top of the home page.')
+    show_discount_line = models.BooleanField('Show the moving discount line', default=True,
+                                             help_text='Runs your discount line messages, then products whose price is below their original price.')
 
     @property
     def showroom_video_type(self):

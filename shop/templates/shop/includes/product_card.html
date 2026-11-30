@@ -1,7 +1,7 @@
 {# Product card: photo with icon tools on top, then name, price and one main action. Styles: cards.css #}
 <article class="gf-card gf-pc" data-product-id="{{ product.pk }}">
     <div class="gf-pc-media">
-        <a class="gf-pc-image" href="{% url 'product_detail' product.pk %}" aria-label="View {{ product.name }}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" width="320" height="320" loading="lazy" decoding="async">{% else %}<span class="gf-image-placeholder">Image coming soon</span>{% endif %}</a>
+        <a class="gf-pc-image" href="{% url 'product_detail' product.pk %}" aria-label="View {{ product.name }}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" width="320" height="320" loading="lazy" decoding="async">{% else %}{% include 'shop/includes/photo_placeholder.html' %}{% endif %}</a>
         {% if product.discount_percent %}<span class="gf-pc-badge">Save {{ product.discount_percent }}%</span>{% endif %}
         <div class="gf-pc-tools">
             {% include 'shop/includes/wishlist_button.html' with show_wishlist_label=False %}

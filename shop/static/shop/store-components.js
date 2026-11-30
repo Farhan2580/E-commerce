@@ -47,7 +47,7 @@
         try { localStorage.setItem('gf-shopping-change', JSON.stringify({type, at: Date.now(), nonce: Math.random()})); } catch (_) {}
     };
     const syncWishlist = ids => {
-        document.querySelectorAll('[data-wishlist-count]').forEach(node => node.textContent = ids.length);
+        document.querySelectorAll('[data-wishlist-count]').forEach(node => { node.textContent = ids.length; node.hidden = !ids.length; });
         document.querySelectorAll('.gf-wishlist-link').forEach(node => node.setAttribute('aria-label', 'Wishlist, ' + ids.length + ' saved products'));
         document.querySelectorAll('[data-wishlist-form]').forEach(form => {
             const saved = ids.includes(Number(form.dataset.productId));
