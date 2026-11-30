@@ -1,6 +1,6 @@
 {% for item in items %}
 <article class="gf-drawer-item" data-cart-key="{{ item.key }}">
-    {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.product.name }}{% if item.variant %} — {{ item.variant.option_label }}{% endif %}" width="64" height="64">{% else %}<span class="gf-drawer-image-placeholder">No image</span>{% endif %}
+    {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.product.name }}{% if item.variant %} — {{ item.variant.option_label }}{% endif %}" width="64" height="64" loading="lazy" decoding="async">{% else %}<span class="gf-drawer-image-placeholder">No image</span>{% endif %}
     <div>
         <h3>{% if item.product %}<a href="{% url 'product_detail' item.product.pk %}">{{ item.product.name }}</a>{% else %}Unavailable product{% endif %}</h3>
         {% if item.variant %}<small>{{ item.variant.option_label }}</small>{% if item.variant.sku %}<small>SKU: {{ item.variant.sku }}</small>{% endif %}{% endif %}

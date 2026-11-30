@@ -7,7 +7,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, OperationalError
-from django.db.models import Q, Min
+from django.db.models import Q, Min, Prefetch
 from django.db.models.functions import Coalesce
 from django.http import JsonResponse, Http404
 from django import forms
@@ -102,6 +102,58 @@ def filtered_products(request, category=None, include_scope=False):
     return products, selected, error
 
 
+AVAILABILITY_LABELS = {'available': 'In stock only', 'out': 'Out of stock'}
+
+
+def active_filter_chips(request, params, facets, fixed_category=False):
+    """One removable chip per applied filter, each linking to the same page
+    without that filter. A collection's own category is not a removable filter."""
+    def without(key, value=None):
+        remaining = params.copy()
+        remaining.pop('page', None)
+        for name in list(remaining):
+            kept = [item for item in remaining.getlist(name) if item != '']
+            if kept:
+                remaining.setlist(name, kept)
+            else:
+                remaining.pop(name)
+        values = [item for item in remaining.getlist(key) if value is not None and item != value]
+        if values:
+            remaining.setlist(key, values)
+        else:
+            remaining.pop(key, None)
+        query = remaining.urlencode()
+        return request.path + ('?' + query if query else '')
+
+    chips = []
+    query = params.get('q', '').strip()
+    if query:
+        chips.append({'kind': 'Search', 'label': f'“{query}”', 'url': without('q')})
+    if not fixed_category and params.get('category', '').isdigit():
+        name = Category.objects.filter(pk=params['category']).values_list('name', flat=True).first()
+        if name:
+            chips.append({'kind': 'Category', 'label': name, 'url': without('category')})
+    if params.get('brand', '').isdigit():
+        name = Brand.objects.filter(pk=params['brand']).values_list('name', flat=True).first()
+        if name:
+            chips.append({'kind': 'Brand', 'label': name, 'url': without('brand')})
+    for key, prefix in (('min_price', 'From'), ('max_price', 'Up to')):
+        try:
+            amount = Decimal(params.get(key, ''))
+        except InvalidOperation:
+            continue
+        if amount.is_finite() and amount >= 0:
+            chips.append({'kind': 'Price', 'label': f'{prefix} ৳{amount:,.2f}'.removesuffix('.00'), 'url': without(key)})
+    if params.get('availability') in AVAILABILITY_LABELS:
+        chips.append({'kind': 'Availability', 'label': AVAILABILITY_LABELS[params['availability']], 'url': without('availability')})
+    for facet in facets:
+        for option in facet['options']:
+            if option.get('checked'):
+                chips.append({'kind': facet['label'], 'label': f"{facet['label']}: {option['value']}",
+                              'url': without(facet['param'], str(option['value']))})
+    return chips
+
+
 def catalog_context(request, category=None):
     products, selected, error, scope, facets = filtered_products(request, category, include_scope=True)
     page = Paginator(products.distinct(), 12).get_page(request.GET.get('page'))
@@ -120,7 +172,8 @@ def catalog_context(request, category=None):
             'sort_parameters': [(key, value) for key, values in params.lists() for value in values if key != 'sort'],
             'categories': Category.objects.all(), 'brands': Brand.objects.all(),
             'selected_category': str(selected.pk) if selected else '', 'search_query': request.GET.get('q', ''),
-            'filter_error': error, 'selected_brand': request.GET.get('brand', '')}
+            'filter_error': error, 'selected_brand': request.GET.get('brand', ''),
+            'active_filters': active_filter_chips(request, params, facets, fixed_category=bool(category))}
 
 
 def section_products(section, tab=''):
@@ -139,6 +192,34 @@ def section_products(section, tab=''):
     return products[:12], list(tabs.values())
 
 
+SHOWROOM_SIZE = 10
+
+
+def showroom_products():
+    """Featured products with photos lead the 3D showroom; the newest photographed products fill it.
+    Fewer than three cannot form a ring, so the showroom is then left out."""
+    photographed = products_query().filter(image__isnull=False).exclude(image='')
+    products = list(photographed.filter(featured=True)[:SHOWROOM_SIZE])
+    if len(products) < SHOWROOM_SIZE:
+        products += photographed.exclude(pk__in=[product.pk for product in products]).order_by('-pk')[:SHOWROOM_SIZE - len(products)]
+    return products if len(products) >= 3 else []
+
+
+def recently_viewed(request, limit=5):
+    """Products this visitor opened most recently (kept in the session by product_detail)."""
+    viewed = [int(value) for value in request.session.get('recently_viewed', []) if str(value).isdigit()][:limit]
+    if not viewed:
+        return []
+    products = list(products_query().filter(pk__in=viewed))
+    products.sort(key=lambda item: viewed.index(item.pk))
+    return products
+
+
+def showroom_video():
+    store = settings_for_store()
+    return {'url': store.showroom_video.url, 'type': store.showroom_video_type} if store.showroom_video else None
+
+
 @require_GET
 def home(request):
     context = catalog_context(request)
@@ -149,8 +230,14 @@ def home(request):
         sections.append({'section': section, 'products': products, 'tabs': tabs, 'selected_tab': tab})
     context.update(
         {'banners': Banner.objects.filter(active=True).select_related('product').prefetch_related('product__variants'),
-         'featured_categories': Category.objects.filter(featured=True).prefetch_related('products'),
+         # One query for every tile's fallback image; .first() in the template ran one per category.
+         'featured_categories': Category.objects.filter(featured=True).prefetch_related(Prefetch(
+             'products', queryset=Product.objects.only('pk', 'category', 'image').order_by('pk'),
+             to_attr='tile_products')),
          'hero_products': products_query().filter(image__isnull=False).exclude(image='')[:3],
+         'showroom_products': showroom_products(),
+         'recently_viewed': recently_viewed(request),
+         'showroom_video': showroom_video(),
          'sections': sections,
          'featured_brands': Brand.objects.filter(featured=True, products__isnull=False).distinct(),
          'offers': active_offers().prefetch_related('products')})
@@ -268,6 +355,12 @@ def apply_coupon(request):
     return redirect('cart_view')
 
 
+def product_visual_context(product, initial_variant):
+    from .product_visual import visual_context
+    peers = Product.objects.filter(category_id=product.category_id).exclude(pk=product.pk).only('specifications', 'category_id')
+    return visual_context(product, peers, initial_variant)
+
+
 def product_detail(request, pk):
     from .models import ProductWarranty
     from .support import language_for, warranty_content
@@ -328,6 +421,7 @@ def product_detail(request, pk):
                                                         'product_questions': product.questions.filter(is_published=True).exclude(answer='').select_related('user')[:30],
                                                         'warranty_record': warranty,
                                                         'gallery_images': gallery_images,
+                                                        **product_visual_context(product, initial_variant),
                                                         'description_images': [image for image in product.gallery.all() if image.purpose == 'description'],
                                                         'reviews': reviews,
                                                         'recently_viewed': recent[:4],

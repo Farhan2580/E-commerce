@@ -1,4 +1,4 @@
-"""Cloudinary storage for existing Django ImageFields; no database conversion."""
+"""Cloudinary storage for existing Django ImageFields and video FileFields; no database conversion."""
 import hashlib
 import re
 from pathlib import PurePosixPath
@@ -12,6 +12,14 @@ from cloudinary.utils import cloudinary_url
 from django.core.files import File
 from django.core.files.storage import Storage
 from django.utils.deconstruct import deconstructible
+
+
+VIDEO_SUFFIXES = ('.mp4', '.webm')
+
+
+def resource_type(name):
+    """Cloudinary keeps videos in a separate "video" resource type from images."""
+    return 'video' if str(name).lower().endswith(VIDEO_SUFFIXES) else 'image'
 
 
 def digest_file(handle):
@@ -51,7 +59,7 @@ class CloudinaryMediaStorage(Storage):
 
     def _delivery_url(self, name, version=None):
         options = {'cloud_name': self.cloud_name, 'secure': True,
-                   'resource_type': 'image', 'type': 'upload'}
+                   'resource_type': resource_type(name), 'type': 'upload'}
         if version:
             options['version'] = version
         return cloudinary_url(self.public_id(name), **options)[0]
@@ -61,7 +69,7 @@ class CloudinaryMediaStorage(Storage):
         return self._delivery_url(name)
 
     def _resource(self, name):
-        return cloudinary.api.resource(self.public_id(name), resource_type='image',
+        return cloudinary.api.resource(self.public_id(name), resource_type=resource_type(name),
                                        type='upload', **self.credentials)
 
     def exists(self, name):
@@ -79,8 +87,9 @@ class CloudinaryMediaStorage(Storage):
         temporary = SpooledTemporaryFile(max_size=8 * 1024 * 1024)
         try:
             with urlopen(self._delivery_url(name, version), timeout=30) as response:
-                if response.status != 200 or not response.headers.get('Content-Type', '').startswith('image/'):
-                    raise OSError('Cloudinary did not return an image with HTTP 200')
+                kind = resource_type(name)
+                if response.status != 200 or not response.headers.get('Content-Type', '').startswith(kind + '/'):
+                    raise OSError(f'Cloudinary did not return an {kind} with HTTP 200')
                 for block in iter(lambda: response.read(1024 * 1024), b''):
                     temporary.write(block)
             temporary.seek(0)
@@ -97,7 +106,7 @@ class CloudinaryMediaStorage(Storage):
     def _upload(self, name, content, digest):
         content.seek(0)
         result = cloudinary.uploader.upload(
-            content, public_id=self.public_id(name), resource_type='image', type='upload',
+            content, public_id=self.public_id(name), resource_type=resource_type(name), type='upload',
             overwrite=False, unique_filename=False, use_filename=False,
             context={'django_path': str(name), 'original_sha256': digest},
             **self.credentials,

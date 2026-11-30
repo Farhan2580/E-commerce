@@ -38,7 +38,9 @@ def model_for(name):
 
 
 def fields_for(model):
-    return {f.name: f for f in model._meta.concrete_fields if not f.primary_key}
+    # Video files are not part of the image manifest, so they stay with each environment.
+    return {f.name: f for f in model._meta.concrete_fields if not f.primary_key
+            and not (isinstance(f, models.FileField) and not isinstance(f, models.ImageField))}
 
 
 @transaction.atomic

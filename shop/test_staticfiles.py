@@ -40,7 +40,9 @@ class CollectedStaticTests(SimpleTestCase):
 
     @override_settings(DEBUG=False, WHITENOISE_USE_FINDERS=False, WHITENOISE_AUTOREFRESH=False)
     def test_actual_storefront_stylesheets_are_css_with_debug_off(self):
-        with TemporaryDirectory() as directory, self.settings(STATIC_ROOT=directory):
+        # The test runner swaps in plain storage; use the real production backend here.
+        from djangoProject13 import settings as project_settings
+        with TemporaryDirectory() as directory, self.settings(STATIC_ROOT=directory, STORAGES=project_settings.STORAGES):
             call_command('collectstatic', interactive=False, verbosity=0)
             links = StylesheetLinks()
             links.feed(render_to_string('shop/includes/store_assets.html'))
@@ -48,8 +50,10 @@ class CollectedStaticTests(SimpleTestCase):
             client = Client()
             for path in links.paths:
                 with self.subTest(path=path):
+                    self.assertRegex(path, r'\.[0-9a-f]{12}\.css$')
                     response = client.get(path)
                     self.assertEqual(response.status_code, 200)
+                    self.assertIn('immutable', response['Cache-Control'])
                     self.assertEqual(response['Content-Type'].split(';')[0], 'text/css')
                     body = b''.join(response.streaming_content)
                     self.assertIn(b'.gf-', body)

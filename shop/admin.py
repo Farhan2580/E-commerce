@@ -193,6 +193,7 @@ class ProductAdmin(WorkspaceAdmin):
         ('1. Product identity', {'fields': ('name', 'category', 'brand')}),
         ('2. Base price and inventory', {'fields': (('price', 'compare_at_price'), 'cost_price', ('stock', 'low_stock_threshold')), 'description': 'Options have their own prices, purchase costs and stock below. Blank stock or cost means unknown.'}),
         ('3. Product photos', {'fields': ('image', 'gallery_uploads'), 'description': 'Main photo appears on product cards. Add or arrange gallery and description images below.'}),
+        ('Product video', {'fields': ('video', 'video_url'), 'description': 'Optional. Upload a short video or paste a YouTube link; it appears under the product photos.'}),
         ('4. Description and specifications', {'fields': ('description', 'specifications')}),
         ('5. Storefront display', {'fields': ('featured', 'position')}),
         ('Legacy product logo', {'fields': ('logo',), 'classes': ('collapse',)}),
@@ -352,7 +353,7 @@ class OfferAdmin(admin.ModelAdmin):
 class BannerAdmin(WorkspaceAdmin):
     workspace_title = 'Create a clear homepage banner'
     workspace_description = 'Choose an existing product or an approved destination link. Set the image, title and button label, then enable the banner and choose its display position.'
-    fieldsets = (('Banner content', {'fields': ('title', 'description', 'image')}), ('Destination and button', {'fields': ('product', 'link', 'button_label')}), ('Visibility and order', {'fields': ('active', 'position')}))
+    fieldsets = (('Banner content', {'fields': ('title', 'description', 'image', 'video')}), ('Destination and button', {'fields': ('product', 'link', 'button_label')}), ('Visibility and order', {'fields': ('active', 'position')}))
     list_display = ('title', 'active', 'position', 'link')
     list_editable = ('active', 'position')
 
@@ -381,6 +382,7 @@ class StoreSettingsAdmin(WorkspaceAdmin):
     readonly_fields = ('updated_at', 'privacy_policy', 'returns_policy', 'shipping_policy')
     fieldsets = (
           ('Store and checkout', {'fields': ('name', 'tagline', 'shipping_price', 'cod_enabled')}),
+          ('Home page showroom', {'fields': ('showroom_video',), 'description': 'The showroom spins your Featured products (or the newest ones with photos). A background video is optional.'}),
           ('bKash receiving account — staff only', {'fields': ('bkash_number', 'bkash_account_type', 'bkash_account_confirmed', 'bkash_manual_enabled', 'bkash_manual_approved', 'bkash_manual_instructions', 'bkash_manual_limit'), 'description': 'Entering a number is not account approval. Confirm Merchant/PRA ownership and provider-approved Merchant Payment instructions before enabling. Personal accounts remain unavailable.'}),
           ('Requested settlement destination — staff only', {'fields': ('requested_settlement_account', 'settlement_bank_name', 'settlement_account_holder', 'settlement_branch', 'settlement_routing_number', 'settlement_provider_approved'), 'description': 'The provider must approve and configure settlement in its merchant portal. These fields never route checkout funds.'}),
         ('Verified public contact details', {'fields': ('phone', 'phone_verified', 'email', 'email_verified', 'address', 'address_bn', 'address_verified', 'support_hours_en', 'support_hours_bn')}),

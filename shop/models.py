@@ -1,9 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.files.uploadedfile import UploadedFile
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from decimal import Decimal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+import re
 import uuid
 
 
@@ -18,6 +20,50 @@ def validate_public_https(value):
     parts = urlsplit(value)
     if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password:
         raise ValidationError('Use a public https:// URL without embedded credentials.')
+
+
+# MP4 (H.264) and WebM play in every current browser; 50 MB keeps phones loading quickly.
+VIDEO_EXTENSIONS = ('mp4', 'webm')
+VIDEO_MAX_BYTES = 50 * 1024 * 1024
+VIDEO_HELP = 'MP4 or WebM, up to 50 MB.'
+
+
+def validate_video_file(value):
+    FileExtensionValidator(VIDEO_EXTENSIONS, 'Upload an MP4 or WebM video.')(value)
+    # Only a new upload is measured; a saved file is not re-read from storage on every edit.
+    new_upload = isinstance(value, UploadedFile) or getattr(value, '_committed', True) is False
+    if new_upload and value.size > VIDEO_MAX_BYTES:
+        raise ValidationError('This video is larger than 50 MB. Compress or shorten it, then upload it again.')
+
+
+def video_mime(file):
+    return 'video/webm' if file.name.lower().endswith('.webm') else 'video/mp4'
+
+
+YOUTUBE_ID = re.compile(r'[A-Za-z0-9_-]{11}')
+
+
+def youtube_id(url):
+    """The video ID from a YouTube watch, share, embed or Shorts link, else ''."""
+    parts = urlsplit(url or '')
+    host = (parts.hostname or '').lower()
+    for prefix in ('www.', 'm.'):
+        host = host.removeprefix(prefix)
+    path = [part for part in parts.path.split('/') if part]
+    candidate = ''
+    if parts.scheme == 'https' and host == 'youtu.be' and path:
+        candidate = path[0]
+    elif parts.scheme == 'https' and host in {'youtube.com', 'youtube-nocookie.com'}:
+        if path == ['watch']:
+            candidate = parse_qs(parts.query).get('v', [''])[0]
+        elif len(path) >= 2 and path[0] in {'embed', 'shorts', 'live'}:
+            candidate = path[1]
+    return candidate if YOUTUBE_ID.fullmatch(candidate) else ''
+
+
+def validate_youtube_url(value):
+    if not youtube_id(value):
+        raise ValidationError('Paste a YouTube video link, such as https://www.youtube.com/watch?v=… or https://youtu.be/….')
 
 
 class Category(models.Model):
@@ -83,6 +129,18 @@ class Product(models.Model):
     position = models.PositiveIntegerField(default=0)
     specifications = models.JSONField(default=dict, blank=True,
                                       help_text='An object of specification names and values.')
+    video = models.FileField(upload_to='product_videos/', blank=True, validators=[validate_video_file],
+                             help_text=VIDEO_HELP + ' Shown under the product photos. Used instead of the YouTube link when both are set.')
+    video_url = models.URLField('YouTube link', max_length=300, blank=True, validators=[validate_youtube_url],
+                                help_text='Optional YouTube video, such as an unboxing or review.')
+
+    @property
+    def video_type(self):
+        return video_mime(self.video)
+
+    @property
+    def youtube_video_id(self):
+        return youtube_id(self.video_url)
 
     def clean(self):
         if self.price is not None and self.price < 0:
@@ -355,6 +413,8 @@ class Banner(models.Model):
     title = models.CharField(max_length=150)
     description = models.CharField(max_length=300, blank=True)
     image = models.ImageField(upload_to='banners/', blank=True)
+    video = models.FileField(upload_to='banner_videos/', blank=True, validators=[validate_video_file],
+                             help_text=VIDEO_HELP + ' Optional. Plays silently on a loop in place of the image; the image shows while it loads.')
     product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
     link = models.CharField(max_length=500, default='/products/', validators=[validate_store_link])
     button_label = models.CharField(max_length=40, default='Shop now')
@@ -363,6 +423,10 @@ class Banner(models.Model):
 
     class Meta:
         ordering = ['position', 'pk']
+
+    @property
+    def video_type(self):
+        return video_mime(self.video)
 
     def __str__(self):
         return self.title
@@ -438,6 +502,12 @@ class StoreSettings(models.Model):
     privacy_policy = models.TextField(blank=True)
     returns_policy = models.TextField(blank=True)
     shipping_policy = models.TextField(blank=True)
+    showroom_video = models.FileField(upload_to='showroom_videos/', blank=True, validators=[validate_video_file],
+                                      help_text=VIDEO_HELP + ' Optional. Plays silently behind the 3D showroom at the top of the home page.')
+
+    @property
+    def showroom_video_type(self):
+        return video_mime(self.showroom_video)
 
     def save(self, *args, **kwargs):
         self.pk = 1

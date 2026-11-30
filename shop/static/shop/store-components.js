@@ -278,6 +278,15 @@
                 const data = await response.json();
                 if (signal.aborted) return;
                 status.textContent = data.products.length ? 'Matching products' : 'No matches. Try a different search.';
+                // Wraps the typed text in <mark>, built from text nodes so names stay plain text.
+                const highlight = (target, text) => {
+                    const at = text.toLowerCase().indexOf(query.toLowerCase());
+                    if (at < 0) { target.textContent = text; return; }
+                    const mark = document.createElement('mark');
+                    mark.textContent = text.slice(at, at + query.length);
+                    target.append(text.slice(0, at), mark, text.slice(at + query.length));
+                };
+                const money = value => Number(value).toLocaleString('en-US', {maximumFractionDigits: 2});
                 data.products.forEach(product => {
                     const link = document.createElement('a');
                     link.href = product.url;
@@ -291,13 +300,20 @@
                     }
                     const text = document.createElement('span');
                     const name = document.createElement('strong');
-                    name.textContent = product.name;
+                    highlight(name, product.name);
                     const price = document.createElement('small');
-                    price.textContent = '৳' + product.price;
+                    price.textContent = '৳' + money(product.price);
                     text.append(name, price);
                     link.append(text);
                     items.append(link);
                 });
+                if (data.products.length) {
+                    const all = document.createElement('a');
+                    all.className = 'gf-suggestion-all';
+                    all.href = search.form.action + '?q=' + encodeURIComponent(query);
+                    all.textContent = 'See all results for “' + query + '”';
+                    items.append(all);
+                }
             } catch (error) {
                 if (error.name !== 'AbortError') status.textContent = 'Suggestions unavailable. Press Search to browse results.';
             }
@@ -416,13 +432,15 @@
                 original.hidden = !Number(original.dataset.baseOriginal) || Number(original.dataset.baseOriginal) <= Number(price.dataset.basePrice);
                 original.textContent = '৳' + money(original.dataset.baseOriginal || 0);
                 document.querySelector('[data-detail-sku]').textContent = 'Choose an option';
+                document.querySelector('[data-detail-sku-row]').hidden = false;
                 document.querySelector('[data-detail-stock]').textContent = 'Select an option to see stock and price.';
                 qty.max = 99;
                 document.dispatchEvent(new CustomEvent('gf-product-image', {detail:{url:form.dataset.defaultImage}}));
                 return;
             }
             price.textContent = money(variant.price);
-            document.querySelector('[data-detail-sku]').textContent = variant.sku || 'Not provided';
+            document.querySelector('[data-detail-sku]').textContent = variant.sku || '';
+            document.querySelector('[data-detail-sku-row]').hidden = !variant.sku;
             original.hidden = !variant.original || Number(variant.original) <= Number(variant.price);
             original.textContent = '৳' + money(variant.original || 0);
             document.dispatchEvent(new CustomEvent('gf-product-image', {detail:{url:variant.image || form.dataset.defaultImage}}));

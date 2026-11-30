@@ -122,3 +122,47 @@ body:has(dialog[open]) .gf-compare-bar { display:none; }
 .gf-footer-contact dd { margin:0 0 0 28px; }
 .gf-footer-refresh .gf-footer-contact dd a { font-size:14px; font-weight:400; color:#C5CEDB; min-height:44px; padding:8px 0; overflow-wrap:anywhere; }
 .gf-footer-refresh .gf-footer-contact dd a:hover { color:#ff994c; }
+
+/* Footer layout: brand and contact on the left, every link group in one row of
+   columns beside it, then a bottom bar with the copyright and payment methods. */
+.gf-footer-v2 { position: relative; padding-top: 56px; }
+.gf-footer-v2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FB923C, #F783AC, #E599F7, #B197FC, #FB923C);
+}
+.gf-footer-v2 .gf-footer-main {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr);
+    gap: clamp(28px, 4vw, 64px);
+    padding-bottom: 36px;
+}
+.gf-footer-v2 .gf-footer-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 28px clamp(20px, 3vw, 40px);
+    align-items: start;
+}
+.gf-footer-v2 .gf-footer-stack { display: grid; gap: 22px; }
+.gf-footer-v2 summary { font-size: 16px; margin-bottom: 10px; padding-bottom: 12px; }
+.gf-footer-v2 .gf-footer-social { margin-top: 6px; }
+.gf-footer-v2 .gf-footer-bottom { border-top: 1px solid var(--footer-line); padding: 22px 0; flex-wrap: wrap; }
+.gf-footer-v2 .gf-footer-payments { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; }
+.gf-footer-v2 .gf-footer-payments ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* Pointer screens get tighter link rows; touch screens keep 44px targets. */
+@media (hover: hover) and (pointer: fine) {
+    .gf-footer-v2 .gf-footer-links a:not(.gf-brand) { min-height: 34px; padding: 5px 0; }
+}
+@media (max-width: 1000px) {
+    .gf-footer-v2 .gf-footer-main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .gf-footer-v2 .gf-footer-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .gf-footer-v2 .gf-footer-stack { gap: 0; }
+    .gf-footer-v2 .gf-footer-bottom { flex-direction: column; align-items: flex-start; }
+    .gf-footer-v2 .gf-footer-payments { flex-direction: column; align-items: flex-start; }
+}

@@ -185,3 +185,25 @@ transfers with zero database queries, and unchanged database filename values.
 checks and legacy URL resolution passed with fixture credentials and no network
 upload. Actual Cloudinary credentials, CDN delivery and Render restart persistence
 have not been tested against a live account.
+
+## Uploading from the local site straight to the live storage
+
+Photos uploaded in the local (PyCharm) admin used to stay in the local `media/`
+folder, so a product moved to the live site referenced a Cloudinary key that did
+not exist and showed a broken image. Locally, `manage.py` now reads a
+git-ignored `.env` (never on Render, never for `manage.py test`):
+
+1. Copy `.env.example` to `.env`, set `MEDIA_STORAGE=cloudinary` and paste
+   `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`
+   from Render > the service > Environment. Keep `CLOUDINARY_MEDIA_PREFIX`
+   identical to Render's (default `gadgetflow/media`).
+2. Restart the local server. New uploads now go to the same storage and key the
+   live site reads; real environment variables still take precedence.
+3. Run `python manage.py sync_media` once (`--dry-run` to preview). It copies
+   every referenced photo or video that only exists in local `media/`, never
+   overwrites, never edits records, and is safe to repeat.
+
+Uploading this way only moves the files. Product records still reach the live
+site through its admin or the catalog CSV import; their photo names then match
+files that already exist. Test uploads made locally also land in the shared
+storage, so remove throwaway uploads from Cloudinary when needed.

@@ -1,6 +1,6 @@
 {% for offer in offers %}
     <article class="gf-offer" id="offer-{{ offer.pk }}">{% if offer.image %}
-        <img src="{{ offer.image.url }}" alt="{{ offer.title }}" width="600" height="300" loading="lazy">{% endif %}
+        <div class="gf-offer-media"><img class="gf-offer-backdrop" src="{{ offer.image.url }}" alt="" aria-hidden="true" width="600" height="300" loading="lazy"><img src="{{ offer.image.url }}" alt="{{ offer.title }}" width="600" height="300" loading="lazy"></div>{% endif %}
         <div>{% if offer.exclusive %}<span class="gf-tag">Exclusive deal</span>{% endif %}<h3>{{ offer.title }}</h3>
             <p class="gf-offer-description">{{ offer.description|linebreaksbr }}</p>{% if offer.ends_at %}<p>Ends <time datetime="{{ offer.ends_at|date:'c' }}" data-countdown>{{ offer.ends_at|date:'d M Y, H:i T' }}</time></p>{% endif %}{% if offer.link %}
                 <a href="{{ offer.link }}">Explore offer →</a>{% elif offer.products.exists %}

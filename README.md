@@ -3,8 +3,8 @@
   <h1>🛒 GadgetFlow</h1>
   <p><b>Next-Gen E-Commerce Platform for Tech & Electronics</b></p>
 
-  [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-  [![Django](https://img.shields.io/badge/Django-4.2+-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
+  [![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+  [![Django](https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django&logoColor=white)](https://www.djangoproject.com/)
   [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
   [![Status](https://img.shields.io/badge/Status-Production--Ready-brightgreen?style=for-the-badge)]()
   [![Deployment](https://img.shields.io/badge/Render-Deployed-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://farhan-gadgetflow.onrender.com/)
@@ -59,14 +59,12 @@ E-commerce/
 │   ├── development.py        # Local Media/Development Settings Overrides
 │   └── urls.py               # Root URL Routing Engine
 ├── 📁 shop/                  # Primary Application Domain
-│   ├── 📁 models/            # Relational Data Schema Models (Products, Orders, Categories)
-│   ├── 📁 views/             # Core Business Logic & API Handlers
+│   ├── models.py             # Relational Data Schema Models (Products, Orders, Categories)
+│   ├── views.py              # Core Business Logic & API Handlers
 │   ├── 📁 templates/         # Dynamic Django HTML Layout Templates
+│   ├── 📁 static/            # Static CSS, JavaScript, and UI Assets
 │   └── urls.py               # App-level Route Mappings
+├── 📁 docs/                  # Deployment, media, payments and storefront guides
 ├── 📁 media/                 # Dynamic User & Staff Uploaded Graphics
-├── 📁 static/                # Static CSS, JavaScript, and UI Assets
-├── db.sqlite3                # Local Relational Asset Database
 ├── manage.py                 # Django Execution CLI Executable
-├── PREMIUM_STOREFRONT.md     # Storefront, Coupon, and Email Alert Guidelines
-├── INFORMATION_SUPPORT.md    # Documentation for Support Pages & Legal Policies
 └── requirements.txt          # Frozen Production Dependency Manifest

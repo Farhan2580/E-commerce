@@ -13,6 +13,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
+ON_RENDER = os.environ.get('RENDER') == 'true'
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,7 +25,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-1&@-_fr%xrlt84vf-afa5#w)65-uiln5&oo!g3s#2uk0as8t#1')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if ON_RENDER:
+        # The fallback below is public in the repository; anyone could forge
+        # sessions and password-reset links with it. Refuse to start instead.
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set on Render.')
+    # Local development, tests and CI only.
+    SECRET_KEY = 'django-insecure-1&@-_fr%xrlt84vf-afa5#w)65-uiln5&oo!g3s#2uk0as8t#1'
 
 # Email is intentionally disabled for stock-alert delivery until SMTP is configured.
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
@@ -41,17 +52,21 @@ DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 STORE_ANALYTICS_ENABLED = os.environ.get('STORE_ANALYTICS_ENABLED', '1') == '1'
 
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
-    'DJANGO_ALLOWED_HOSTS', os.environ.get('RENDER_EXTERNAL_HOSTNAME', '*')
+    'DJANGO_ALLOWED_HOSTS', os.environ.get('RENDER_EXTERNAL_HOSTNAME', 'localhost,127.0.0.1,[::1]')
 ).split(',') if host.strip()]
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.environ.get(
     'DJANGO_CSRF_TRUSTED_ORIGINS', ''
 ).split(',') if origin.strip()]
-if os.environ.get('RENDER') == 'true':
+if ON_RENDER:
     # Render terminates TLS before forwarding requests to Gunicorn. Django must
     # recognize HTTPS when validating Admin/checkout form origins.
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SSL_REDIRECT', '1') == '1'
+    # Browsers remember HSTS for this many seconds and refuse plain HTTP meanwhile.
+    # Start at one day; raise to 31536000 once every public host is confirmed on HTTPS.
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '86400'))
 
 
 # Application definition
@@ -135,7 +150,8 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 LANGUAGES = [('en', 'English')]
 
-TIME_ZONE = 'UTC'
+# Timestamps are stored in UTC; this only controls display and daily analytics buckets.
+TIME_ZONE = 'Asia/Dhaka'
 
 USE_I18N = True
 
@@ -144,15 +160,18 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
-import os
+# shop/static is found through the app directories finder; no STATICFILES_DIRS needed.
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'shop/static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Serve collected assets with DEBUG off; keep uploaded media on default storage.
+# The manifest storage adds a content hash to every file name, so WhiteNoise can
+# tell browsers to cache CSS/JS/images for a year and a deploy still busts them.
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
 }
+# Tests render templates without running collectstatic; see shop/test_runner.py.
+TEST_RUNNER = 'shop.test_runner.StoreTestRunner'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Temporary read-only recovery access. Never put the bearer token in a URL/file.
@@ -163,7 +182,6 @@ MEDIA_RECOVERY_EXPIRES_AT = os.environ.get('MEDIA_RECOVERY_EXPIRES_AT', '')
 # after originals have been copied to the matching object keys.
 MEDIA_STORAGE = os.environ.get('MEDIA_STORAGE', 'filesystem')
 if MEDIA_STORAGE == 's3':
-    from django.core.exceptions import ImproperlyConfigured
     if not os.environ.get('AWS_STORAGE_BUCKET_NAME'):
         raise ImproperlyConfigured('MEDIA_STORAGE=s3 requires AWS_STORAGE_BUCKET_NAME')
     STORAGES['default'] = {
@@ -182,7 +200,6 @@ if MEDIA_STORAGE == 's3':
         },
     }
 elif MEDIA_STORAGE == 'cloudinary':
-    from django.core.exceptions import ImproperlyConfigured
     if any(not os.environ.get(name) for name in (
             'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET')):
         raise ImproperlyConfigured('MEDIA_STORAGE=cloudinary requires CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET')
@@ -196,7 +213,6 @@ elif MEDIA_STORAGE == 'cloudinary':
         },
     }
 elif MEDIA_STORAGE != 'filesystem':
-    from django.core.exceptions import ImproperlyConfigured
     raise ImproperlyConfigured('MEDIA_STORAGE must be filesystem, s3 or cloudinary')
 LOGIN_URL = '/accounts/login/'
 # Default primary key field type
@@ -215,3 +231,17 @@ SSLCOMMERZ_CARD_ENABLED = os.environ.get('SSLCOMMERZ_CARD_ENABLED', '0') == '1'
 SSLCOMMERZ_CARD_BRANDS = tuple(value.strip().lower() for value in os.environ.get('SSLCOMMERZ_CARD_BRANDS', '').split(',') if value.strip())
 SSLCOMMERZ_BKASH_ENABLED = os.environ.get('SSLCOMMERZ_BKASH_ENABLED', '0') == '1'
 PAYMENT_PUBLIC_URL = os.environ.get('PAYMENT_PUBLIC_URL', '').rstrip('/')
+
+# With DEBUG off, Django's default logging only emails ADMINS (none are set), so
+# unhandled exceptions vanished. Send them to stderr, which Render shows in Logs.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'plain': {'format': '{levelname} {name}: {message}', 'style': '{'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
+    'root': {'handlers': ['console'], 'level': os.environ.get('DJANGO_LOG_LEVEL', 'WARNING')},
+    'loggers': {
+        # Server errors (5xx) with tracebacks; bot-driven 404s stay out of the log.
+        'django.request': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+    },
+}

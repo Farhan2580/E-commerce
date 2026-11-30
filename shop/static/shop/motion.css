@@ -1,0 +1,309 @@
+/* GadgetFlow motion: one colour current flows through section headings, their
+   accent bars and the wordmark. Loaded last, so it overrides earlier accents. */
+
+/* Sunset palette: ember, rose, grape, violet, raspberry. One warm family that
+   sits with the orange buttons; every stop and every blend between neighbours
+   keeps 4.6:1+ contrast on its background. */
+:root {
+    --flow-1: #C2410C;
+    --flow-2: #C2255C;
+    --flow-3: #9C36B5;
+    --flow-4: #6741D9;
+    --flow-5: #A61E4D;
+}
+/* The footer is navy in both themes, so it always takes the bright set. */
+html[data-theme='dark'], .gf-footer-refresh {
+    --flow-1: #FB923C;
+    --flow-2: #F783AC;
+    --flow-3: #E599F7;
+    --flow-4: #B197FC;
+    --flow-5: #FFA8A8;
+}
+
+/* Section headings: the whole title carries a slowly travelling gradient. The
+   stops run there and back, so lagoon never blends muddy into ember. A 300%-wide
+   image moved by -150% shifts exactly one image width: a seamless loop. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .gf-section-heading h2,
+    .gf-collection-hero h2,
+    .gf-collection-hero h1,
+    .gf-showroom-copy h2 {
+        background-image: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        /* Room for descenders (g, y) inside the painted area, with no layout shift. */
+        padding-bottom: .08em;
+        margin-bottom: -.08em;
+        animation: gf-current 9s linear infinite;
+    }
+    .gf-section-heading h2 span,
+    .gf-collection-hero h2 span,
+    .gf-collection-hero h1 span {
+        background: none;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+    }
+    .gf-section-heading h2::selection,
+    .gf-section-heading h2 span::selection,
+    .gf-collection-hero h2::selection,
+    .gf-collection-hero h1::selection,
+    .gf-collection-hero h2 span::selection,
+    .gf-collection-hero h1 span::selection,
+    .gf-showroom-copy h2::selection {
+        color: #fff;
+        -webkit-text-fill-color: #fff;
+        background: var(--flow-3);
+    }
+}
+
+/* The short bar above each home section rides the same current. Both loops are
+   9s and start together, so the bar matches the heading's first letter. */
+.gf-home-sections > .gf-section::before {
+    background: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
+    background-size: 300% 100%;
+    animation: gf-current 9s linear infinite;
+}
+
+/* Wordmark: a ripple rolls through every letter, and the letters of "Flow"
+   cycle through the palette, each a beat behind the one before it.
+   The selectors match the specificity of older ".gf-brand > span" and footer
+   "span" accents so that only "Flow" takes colour. */
+.gf-brand > span.gf-brand-word,
+.gf-brand > span.gf-brand-flow {
+    color: inherit;
+    background: none;
+}
+.gf-brand span.gf-brand-letter {
+    display: inline-block;
+    color: inherit;
+    transform-origin: 50% 80%;
+    animation: gf-letter-wave 3.2s cubic-bezier(.45, 0, .25, 1) calc(var(--i) * 70ms) infinite;
+}
+.gf-brand .gf-brand-flow span.gf-brand-letter {
+    color: var(--flow-1);
+    animation: gf-letter-wave 3.2s cubic-bezier(.45, 0, .25, 1) calc(var(--i) * 70ms) infinite,
+               gf-letter-hue 6s linear calc(var(--i) * .45s - 6s) infinite;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+    .gf-brand .gf-brand-flow span.gf-brand-letter {
+        text-shadow: 0 .06em .4em color-mix(in srgb, currentColor 28%, transparent);
+    }
+}
+
+/* Banner image: a blurred copy fills the bands beside it instead of blank paper,
+   and on wide screens the image edges fade into that copy. */
+.gf-banner-upload { isolation: isolate; overflow: hidden; }
+.gf-banner-upload .gf-banner-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    filter: blur(36px) saturate(1.25);
+    transform: scale(1.25);
+    opacity: .85;
+    pointer-events: none;
+}
+@media (min-width: 761px) {
+    .gf-banner-upload > a:first-child img {
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    }
+}
+
+/* Banner video: fills the slide edge to edge; the banner image is its poster. */
+.gf-banner-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #0b1020;
+}
+@media (max-width: 760px) {
+    .gf-banner-video video { height: auto; aspect-ratio: 2 / 1; }
+}
+
+/* Product video, under the photos. YouTube shows its thumbnail until played. */
+.gf-product-video { margin: 18px 0 0; }
+.gf-product-video video,
+.gf-youtube,
+.gf-youtube-frame {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 0;
+    border-radius: 18px;
+    background: #0b1020;
+}
+.gf-product-video figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+.gf-youtube { position: relative; }
+.gf-youtube img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+.gf-youtube-play {
+    position: absolute;
+    inset: 0;
+    width: 72px;
+    height: 72px;
+    margin: auto;
+    border-radius: 50%;
+    background: #ff7a18;
+    box-shadow: 0 10px 30px #0006;
+}
+.gf-youtube-play::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 22px;
+    border-style: solid;
+    border-width: 14px 0 14px 22px;
+    border-color: transparent transparent transparent #fff;
+}
+.gf-youtube:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .gf-youtube:hover img { transform: scale(1.03); }
+}
+
+/* Category bar: one row at every desktop width. Items never wrap or squeeze;
+   nav.js moves the ones that do not fit into the "More" menu at the end. */
+@media (min-width: 761px) {
+    .gf-categories > .gf-shell { flex-wrap: nowrap; gap: 4px 14px; }
+    .gf-categories > .gf-shell > * { flex-shrink: 0; white-space: nowrap; }
+}
+@media (min-width: 1101px) {
+    .gf-categories > .gf-shell { gap: 4px 6px; }
+}
+.gf-category-more { position: relative; font-size: 12px; }
+.gf-category-more[hidden] { display: none; }
+.gf-category-more > summary {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 4px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+.gf-category-more > summary::-webkit-details-marker { display: none; }
+.gf-category-more[open] > summary { color: var(--orange-dark); }
+.gf-category-more[open] > summary svg { transform: rotate(180deg); }
+.gf-category-more > summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+.gf-category-more-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 110;
+    display: grid;
+    min-width: 220px;
+    max-height: min(600px, 70dvh);
+    overflow-y: auto;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--paper);
+    box-shadow: 0 18px 40px -18px #18223040;
+}
+/* Moved items become plain rows; a category's own sub-menu stays on its page. */
+.gf-category-more-panel > a,
+.gf-category-more-panel .gf-category-menu > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+.gf-category-more-panel .gf-category-menu { display: block; }
+.gf-category-more-panel .gf-category-menu > a::after,
+.gf-category-more-panel .gf-category-menu details { display: none; }
+.gf-category-more-panel > a:hover,
+.gf-category-more-panel .gf-category-menu > a:hover,
+.gf-category-more-panel a:focus-visible { background: var(--sky); color: var(--orange-dark); }
+
+/* Paused while off screen (motion.js), so idle sections cost nothing. */
+.gf-motion-idle,
+.gf-motion-idle::before,
+.gf-motion-idle h2,
+.gf-motion-idle .gf-brand-letter {
+    animation-play-state: paused !important;
+}
+
+@keyframes gf-current {
+    to { background-position: -150% 50%; }
+}
+@keyframes gf-letter-wave {
+    0%, 46%, 100% { transform: none; }
+    16% { transform: translateY(-.16em) rotate(-4deg) scale(1.07); }
+    32% { transform: translateY(.03em) rotate(1deg); }
+}
+@keyframes gf-letter-hue {
+    0%, 100% { color: var(--flow-1); }
+    12.5% { color: var(--flow-2); }
+    25% { color: var(--flow-3); }
+    37.5% { color: var(--flow-4); }
+    50% { color: var(--flow-5); }
+    62.5% { color: var(--flow-4); }
+    75% { color: var(--flow-3); }
+    87.5% { color: var(--flow-2); }
+}
+
+/* Reduced motion keeps the colours but stops them moving: the hue loop is held
+   paused at each letter's offset, so "Flow" still reads as a gradient. */
+@media (prefers-reduced-motion: reduce) {
+    .gf-section-heading h2,
+    .gf-collection-hero h2,
+    .gf-collection-hero h1,
+    .gf-showroom-copy h2,
+    .gf-home-sections > .gf-section::before,
+    .gf-brand span.gf-brand-letter {
+        animation: none;
+    }
+    .gf-brand .gf-brand-flow span.gf-brand-letter {
+        animation: gf-letter-hue 6s linear calc(var(--i) * .45s - 6s) infinite paused;
+    }
+}
+
+@media (forced-colors: active) {
+    .gf-section-heading h2,
+    .gf-section-heading h2 span,
+    .gf-collection-hero h2,
+    .gf-collection-hero h1,
+    .gf-collection-hero h2 span,
+    .gf-collection-hero h1 span,
+    .gf-showroom-copy h2 {
+        background: none;
+        color: CanvasText;
+        -webkit-text-fill-color: CanvasText;
+        animation: none;
+    }
+    .gf-brand span.gf-brand-letter { animation: none; text-shadow: none; }
+}
+
+/* Print skips backgrounds, which would leave clipped-gradient text invisible. */
+@media print {
+    .gf-section-heading h2,
+    .gf-section-heading h2 span,
+    .gf-collection-hero h2,
+    .gf-collection-hero h1,
+    .gf-collection-hero h2 span,
+    .gf-collection-hero h1 span,
+    .gf-showroom-copy h2 {
+        background: none;
+        color: #182230;
+        -webkit-text-fill-color: #182230;
+        animation: none;
+    }
+    .gf-brand span.gf-brand-letter { animation: none; text-shadow: none; }
+}

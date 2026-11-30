@@ -1,8 +1,8 @@
-django
-gunicorn
-whitenoise
-django-widget-tweaks
-Pillow
+Django>=6.1.2,<6.2
+gunicorn>=26.2,<27
+whitenoise>=6.12,<7
+django-widget-tweaks>=1.5.1,<2
+Pillow>=13,<14
 django-storages[s3]>=1.14.6,<2
 boto3>=1.36,<2
 dj-database-url>=2.2,<4

@@ -1,0 +1,332 @@
+/* 3D showroom: the home page opens on a ring of products that turns one step
+   at a time, with a spotlight on the product at the front. Colours come from
+   the flow palette in motion.css. Wide screens: copy and spotlight on the left,
+   the ring filling the right. Narrow screens: one column. */
+.gf-showroom {
+    --grid-line: #7c3aed24;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-areas: 'copy' 'stage' 'spotlight';
+    overflow: hidden;
+    margin-top: 22px;
+    padding: clamp(22px, 3vw, 40px) clamp(18px, 3vw, 44px) clamp(16px, 2.4vw, 36px);
+    border: 1px solid var(--ambient-edge, var(--line));
+    border-radius: 28px;
+    background: linear-gradient(160deg, #fff3ea, #fdeff6 50%, #f5eeff);
+    box-shadow: 0 30px 60px -45px #7c3aed55, 0 2px 8px #18223008;
+}
+html[data-theme='dark'] .gf-showroom {
+    --grid-line: #a78bfa26;
+    background: linear-gradient(160deg, #2a1d2b, #261d3a 55%, #1d1a33);
+}
+
+/* Drifting colour light; a background video, when set, plays over it. */
+.gf-showroom-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+.gf-showroom-backdrop i {
+    position: absolute;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: .2;
+    animation: gf-orb 14s ease-in-out infinite alternate;
+}
+html[data-theme='dark'] .gf-showroom-backdrop i { opacity: .38; }
+.gf-showroom-backdrop i:nth-child(1) { left: -10%; top: -30%; background: var(--flow-1); }
+.gf-showroom-backdrop i:nth-child(2) { right: -12%; top: 5%; background: var(--flow-3); animation-duration: 17s; animation-direction: alternate-reverse; }
+.gf-showroom-backdrop i:nth-child(3) { left: 30%; bottom: -45%; background: var(--flow-5); animation-duration: 20s; }
+.gf-showroom-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@keyframes gf-orb { to { transform: translate(18%, 14%) scale(1.15); } }
+
+/* With a video the stage is always dark, so white text stays readable
+   whether or not the video has loaded. */
+.gf-showroom--video {
+    --flow-1: #FB923C;
+    --flow-2: #F783AC;
+    --flow-3: #E599F7;
+    --flow-4: #B197FC;
+    --flow-5: #FFA8A8;
+    --grid-line: #a78bfa2e;
+    color: #fff;
+    background: linear-gradient(160deg, #1f1630, #111a33 55%, #0b2236);
+    border-color: #ffffff1f;
+}
+html[data-theme='dark'] .gf-showroom--video { background: linear-gradient(160deg, #1f1630, #111a33 55%, #0b2236); }
+.gf-showroom--video .gf-showroom-backdrop i { opacity: .4; }
+.gf-showroom--video .gf-showroom-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #0b1020a6, #0b102033 45%, #0b1020b3);
+}
+
+.gf-showroom-copy {
+    grid-area: copy;
+    position: relative;
+    z-index: 2;
+    max-width: 560px;
+}
+.gf-showroom-copy h2 {
+    margin: 0;
+    font-size: clamp(28px, 3.8vw, 54px);
+    font-weight: 800;
+    letter-spacing: -1.4px;
+    line-height: 1.08;
+}
+.gf-showroom-copy p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+.gf-showroom--video .gf-showroom-copy p { color: #dbe2ee; }
+
+/* The ring: each card is turned to its slot and pushed out by --radius
+   (set on the stage by showroom.js from the card width and count). */
+.gf-showroom-stage {
+    --item: clamp(118px, 14vw, 196px);
+    --radius: 300px;
+    grid-area: stage;
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: calc(var(--item) * 1.2 + 110px);
+    perspective: 1100px;
+    perspective-origin: 50% 30%;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.gf-showroom-stage.is-dragging { cursor: grabbing; }
+.gf-showroom-ring {
+    position: relative;
+    width: var(--item);
+    height: calc(var(--item) * 1.2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--radius) * -1));
+}
+.gf-showroom-ring li {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(calc(var(--i) * 360deg / var(--count))) translateZ(var(--radius));
+}
+.gf-showroom-ring a {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 14px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 24px 40px -26px #18223080, 0 2px 6px #18223010;
+    transition: box-shadow .45s ease;
+    -webkit-user-drag: none;
+}
+.gf-showroom-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.gf-showroom-ring li.is-front a {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--flow-3), 0 30px 50px -24px #7c3aed80;
+}
+.gf-showroom-ring li.is-front img { animation: gf-showroom-float 3.6s ease-in-out infinite; }
+@keyframes gf-showroom-float { 50% { transform: translateY(-6px) scale(1.03); } }
+
+/* Stage floor: a perspective grid drifting toward the viewer, an orbit of light
+   circling under the cards, and a soft glow where they stand. */
+.gf-showroom-grid {
+    position: absolute;
+    left: -30%;
+    right: -30%;
+    bottom: -6%;
+    height: 60%;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(520px) rotateX(68deg);
+    transform-origin: 50% 100%;
+    -webkit-mask-image: radial-gradient(ellipse 60% 90% at 50% 100%, #000 15%, transparent 72%);
+    mask-image: radial-gradient(ellipse 60% 90% at 50% 100%, #000 15%, transparent 72%);
+    animation: gf-grid-drift 7s linear infinite;
+    pointer-events: none;
+}
+@keyframes gf-grid-drift { to { background-position: 0 48px, 0 0; } }
+@property --orbit-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+.gf-showroom-orbit {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--item) * .6);
+    width: calc(var(--radius) * 2 + var(--item) * .7);
+    max-width: 100%;
+    aspect-ratio: 4.2;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: conic-gradient(from var(--orbit-angle), transparent 0 52%, var(--flow-3) 74%, var(--flow-1) 88%, transparent), #7c3aed2e;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: gf-orbit 5s linear infinite;
+    pointer-events: none;
+}
+@keyframes gf-orbit { to { --orbit-angle: 360deg; } }
+.gf-showroom-floor {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + var(--item) * .6);
+    width: calc(var(--radius) * 1.6);
+    max-width: 90%;
+    height: 60px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse, #7c3aed40, transparent 70%);
+    filter: blur(6px);
+    pointer-events: none;
+}
+
+/* Spotlight: the product at the front, with the way in and the controls. */
+.gf-showroom-spotlight {
+    grid-area: spotlight;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 14px;
+    padding: 18px 18px 16px 22px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #ffffffc7;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+html[data-theme='dark'] .gf-showroom-spotlight { background: #222a38c7; }
+.gf-showroom--video .gf-showroom-spotlight,
+html[data-theme='dark'] .gf-showroom--video .gf-showroom-spotlight { background: #0b10208c; border-color: #ffffff26; }
+.gf-showroom-info { min-width: 0; }
+.gf-showroom-info.is-changing { animation: gf-showroom-info .45s ease both; }
+@keyframes gf-showroom-info { from { opacity: 0; transform: translateY(8px); } }
+.gf-showroom-info p { margin: 0; }
+.gf-showroom-category {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: #7c3aed14;
+    color: var(--flow-3);
+    font-size: 12px;
+    font-weight: 700;
+}
+.gf-showroom--video .gf-showroom-category { background: #ffffff1f; }
+.gf-showroom-name {
+    display: -webkit-box;
+    margin-top: 8px !important;
+    overflow: hidden;
+    font-size: clamp(17px, 1.6vw, 24px);
+    font-weight: 750;
+    letter-spacing: -.4px;
+    line-height: 1.25;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.gf-showroom-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-top: 6px !important;
+}
+.gf-showroom-price strong { font-size: clamp(20px, 1.9vw, 28px); font-weight: 800; letter-spacing: -.5px; }
+.gf-showroom-price s { color: var(--muted); font-size: 14px; }
+.gf-showroom--video .gf-showroom-price s { color: #b8c2d4; }
+.gf-showroom-save { padding: 3px 9px; border-radius: 99px; background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; }
+.gf-showroom-price [hidden] { display: none; }
+.gf-showroom-stock { margin-top: 4px !important; color: var(--muted); font-size: 13px; }
+.gf-showroom--video .gf-showroom-stock { color: #b8c2d4; }
+.gf-showroom-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gf-showroom-link { flex: 1 1 auto; text-align: center; }
+.gf-showroom-controls { display: flex; gap: 8px; }
+.gf-showroom-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 24px;
+    line-height: 1;
+    transition: transform .18s ease, border-color .18s ease;
+}
+.gf-showroom-controls button[hidden] { display: none; }
+.gf-showroom-controls button:hover { border-color: var(--orange); }
+.gf-showroom-controls button:active { transform: scale(.93); }
+.gf-showroom-controls [data-showroom-pause] { font-size: 11px; letter-spacing: -1px; }
+.gf-showroom-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.gf-showroom-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--line);
+    transition: width .35s ease, background-color .35s ease;
+}
+.gf-showroom-dots span.is-active { width: 24px; background: linear-gradient(90deg, var(--flow-1), var(--flow-3)); }
+.gf-showroom--video .gf-showroom-dots span:not(.is-active) { background: #ffffff40; }
+
+/* Wide screens: copy and spotlight share the left column; the ring fills the right. */
+@media (min-width: 1000px) {
+    .gf-showroom {
+        grid-template-columns: minmax(320px, 5fr) 7fr;
+        grid-template-rows: auto 1fr;
+        grid-template-areas: 'copy stage' 'spotlight stage';
+        column-gap: clamp(16px, 2vw, 32px);
+        min-height: 540px;
+    }
+    .gf-showroom-stage {
+        --item: clamp(140px, 13vw, 232px);
+        align-self: stretch;
+        height: auto;
+        min-height: calc(var(--item) * 1.2 + 190px);
+    }
+    .gf-showroom-spotlight { align-self: end; max-width: 520px; }
+}
+
+@media (max-width: 760px) {
+    .gf-showroom { margin-top: 14px; padding: 18px 14px 14px; border-radius: 22px; }
+    .gf-showroom-copy h2 { font-size: 26px; letter-spacing: -.8px; }
+    .gf-showroom-copy p { margin-top: 6px; font-size: 13px; }
+    .gf-showroom-stage { --item: 118px; height: calc(var(--item) * 1.2 + 76px); }
+    .gf-showroom-spotlight { padding: 14px; gap: 12px; }
+    .gf-showroom-grid { background-size: 34px 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gf-showroom-backdrop i,
+    .gf-showroom-ring li.is-front img,
+    .gf-showroom-info.is-changing,
+    .gf-showroom-grid,
+    .gf-showroom-orbit { animation: none; }
+}
+@media (forced-colors: active) {
+    .gf-showroom-backdrop, .gf-showroom-grid, .gf-showroom-orbit, .gf-showroom-floor { display: none; }
+    .gf-showroom-ring li.is-front a { outline: 3px solid Highlight; }
+}

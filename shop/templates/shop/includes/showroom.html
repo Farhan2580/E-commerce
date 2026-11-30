@@ -1,0 +1,38 @@
+{# 3D showroom: products on a ring that turns one step at a time; drag or use the buttons to spin it. The spotlight shows the product at the front. #}
+{% with first=showroom_products.0 %}
+<section class="gf-shell gf-showroom{% if showroom_video %} gf-showroom--video{% endif %}" aria-labelledby="showroom-heading" data-showroom>
+    <div class="gf-showroom-backdrop" aria-hidden="true">
+        <i></i><i></i><i></i>
+        {% if showroom_video %}<video class="gf-showroom-video" data-autoplay-video muted loop playsinline preload="none" tabindex="-1"><source data-src="{{ showroom_video.url }}" type="{{ showroom_video.type }}"></video>{% endif %}
+    </div>
+    <div class="gf-showroom-copy">
+        <h2 id="showroom-heading">GadgetFlow Showroom</h2>
+        <p>Drag to spin. Tap a product to open it.</p>
+    </div>
+    <div class="gf-showroom-stage" data-showroom-stage>
+        <span class="gf-showroom-grid" aria-hidden="true"></span>
+        <span class="gf-showroom-orbit" aria-hidden="true"></span>
+        <ol class="gf-showroom-ring" data-showroom-ring aria-hidden="true" style="--count:{{ showroom_products|length }}">{% for product in showroom_products %}
+            <li style="--i:{{ forloop.counter0 }}" data-name="{{ product.name }}" data-category="{{ product.category.name }}" data-price="৳{{ product.selling_price|floatformat:'-2g' }}"{% if product.discount_percent %} data-original="৳{{ product.display_original_price|floatformat:'-2g' }}" data-save="Save {{ product.discount_percent }}%"{% endif %} data-stock="{{ product.availability }}" data-url="{% url 'product_detail' product.pk %}"{% if forloop.first %} class="is-front"{% endif %}><a href="{% url 'product_detail' product.pk %}" tabindex="-1"><img src="{{ product.image.url }}" alt="" width="220" height="220" decoding="async"{% if forloop.counter > 4 %} loading="lazy"{% endif %}></a></li>{% endfor %}
+        </ol>
+        <span class="gf-showroom-floor" aria-hidden="true"></span>
+    </div>
+    <div class="gf-showroom-spotlight">
+        <div class="gf-showroom-info" data-showroom-info aria-live="off">
+            <p class="gf-showroom-category" data-showroom-category>{{ first.category.name }}</p>
+            <p class="gf-showroom-name" data-showroom-name>{{ first.name }}</p>
+            <p class="gf-showroom-price"><strong data-showroom-price>৳{{ first.selling_price|floatformat:'-2g' }}</strong><s data-showroom-original{% if not first.discount_percent %} hidden{% endif %}>{% if first.discount_percent %}৳{{ first.display_original_price|floatformat:'-2g' }}{% endif %}</s><span class="gf-showroom-save" data-showroom-save{% if not first.discount_percent %} hidden{% endif %}>{% if first.discount_percent %}Save {{ first.discount_percent }}%{% endif %}</span></p>
+            <p class="gf-showroom-stock" data-showroom-stock>{{ first.availability }}</p>
+        </div>
+        <div class="gf-showroom-actions">
+            <a class="gf-button gf-button-primary gf-showroom-link" href="{% url 'product_detail' first.pk %}" data-showroom-link>View product</a>
+            <div class="gf-showroom-controls">
+                <button type="button" data-showroom-prev aria-label="Previous product">‹</button>
+                <button type="button" data-showroom-pause aria-pressed="false" aria-label="Pause the showroom" hidden><span aria-hidden="true">❚❚</span></button>
+                <button type="button" data-showroom-next aria-label="Next product">›</button>
+            </div>
+        </div>
+        <div class="gf-showroom-dots" aria-hidden="true">{% for product in showroom_products %}<span{% if forloop.first %} class="is-active"{% endif %}></span>{% endfor %}</div>
+    </div>
+</section>
+{% endwith %}

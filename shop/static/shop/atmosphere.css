@@ -1,14 +1,14 @@
 /* Storefront atmosphere: quiet decoration, solid reading surfaces, finite motion. */
 :root {
     --ambient-warm: #ffb57730;
-    --ambient-cool: #93b8e91c;
+    --ambient-cool: #c084fc1f;
     --ambient-dot: #9a775d22;
     --ambient-edge: #ffb57738;
     --ambient-shadow: 0 10px 32px -22px #18223032;
 }
 html[data-theme='dark'] {
     --ambient-warm: #ff9d4920;
-    --ambient-cool: #6593d41a;
+    --ambient-cool: #b197fc1a;
     --ambient-dot: #d4b59e18;
     --ambient-edge: #ffa85c35;
     --ambient-shadow: 0 14px 36px -22px #0009;

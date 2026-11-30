@@ -1,0 +1,281 @@
+/* Product page visualization: the highlights stage and the specification story.
+   Both stages stay light in either theme: product photos have white backgrounds,
+   and mix-blend-mode: multiply only removes white against a light backdrop. */
+
+/* ---------- Highlights stage ---------- */
+.gf-highlights {
+    --c1: #8b5cf6;
+    --c2: #f472b6;
+    position: relative;
+    isolation: isolate;
+    margin-block: 28px;
+    overflow: hidden;
+    padding: clamp(22px, 3vw, 34px) clamp(16px, 3vw, 34px) 24px;
+    border: 1px solid #e6e2f5;
+    border-radius: 28px;
+    background: radial-gradient(ellipse at 50% 45%, #ffffff 0%, #f8f1ff 45%, #fdf0f4 100%);
+    color: #182230;
+}
+.gf-hl-head p { margin: 0; color: #667085; font-size: 13px; }
+.gf-hl-head h2 { margin: 2px 0 0; font-size: clamp(20px, 2.2vw, 28px); letter-spacing: -.5px; }
+
+.gf-hl-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.25fr) minmax(200px, 1fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 460px;
+}
+.gf-hl-stage--solo { grid-template-columns: minmax(0, 1fr); }
+.gf-hl-aura {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(520px, 90%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -52%);
+    background: conic-gradient(from 0deg, var(--c1), var(--c2), var(--c1));
+    filter: blur(70px);
+    opacity: .32;
+    animation: gf-hl-spin 18s linear infinite;
+    pointer-events: none;
+}
+@keyframes gf-hl-spin { to { transform: translate(-50%, -52%) rotate(360deg); } }
+
+.gf-hl-center { position: relative; display: grid; place-items: center; height: 440px; }
+/* The blend lives on the moving wrapper: a transformed parent would otherwise
+   isolate the image from the stage behind it. */
+.gf-hl-product {
+    position: relative;
+    z-index: 1;
+    width: min(300px, 100%);
+    height: 380px;
+    mix-blend-mode: multiply;
+    transition: transform .14s ease-out;
+}
+.gf-hl-product img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: gf-hl-float 4s ease-in-out infinite;
+    transition: transform .38s cubic-bezier(.6, 0, .4, 1), opacity .38s ease;
+}
+.gf-hl-product img.is-turning { transform: perspective(900px) rotateY(90deg) scale(.9); opacity: .4; }
+@keyframes gf-hl-float { 50% { translate: 0 -12px; } }
+.gf-hl-ring {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    width: min(420px, 100%);
+    height: 70px;
+    border: 1.5px solid #8b5cf670;
+    border-color: color-mix(in srgb, var(--c1) 45%, transparent);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 40px color-mix(in srgb, var(--c1) 30%, transparent);
+}
+.gf-hl-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    width: 220px;
+    height: 26px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background: #18223040;
+    filter: blur(12px);
+    animation: gf-hl-shadow 4s ease-in-out infinite;
+}
+@keyframes gf-hl-shadow { 50% { transform: translateX(-50%) scale(.82); opacity: .6; } }
+.gf-hl-sparks { position: absolute; inset: 0; pointer-events: none; }
+.gf-hl-sparks i {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--c1);
+    opacity: 0;
+    filter: blur(1px);
+    animation: gf-hl-rise linear infinite;
+}
+@keyframes gf-hl-rise { 15% { opacity: .55; } to { transform: translateY(-260px); opacity: 0; } }
+
+/* Lines from each chip to the product: drawn once, then a light runs along them. */
+.gf-hl-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gf-hl-line { fill: none; stroke: #8b5cf666; stroke: color-mix(in srgb, var(--c1) 40%, transparent); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gf-hl-runner { fill: none; stroke: var(--c1); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .02 .3; opacity: 0; }
+.is-visible .gf-hl-line { animation: gf-hl-draw 1s ease forwards; animation-delay: calc(.35s + var(--n) * .14s); }
+.is-visible .gf-hl-runner { animation: gf-hl-run 2.4s linear infinite; animation-delay: calc(1.4s + var(--n) * .2s); }
+@keyframes gf-hl-draw { to { stroke-dashoffset: 0; } }
+@keyframes gf-hl-run { from { stroke-dashoffset: .32; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+
+.gf-hl-chips { position: relative; z-index: 2; display: grid; gap: 18px; width: min(100%, 290px); margin: 0; padding: 0; list-style: none; }
+.gf-hl-chips--left { justify-self: start; }
+.gf-hl-chips--right { justify-self: end; }
+.gf-hl-chip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #ffffff;
+    border-radius: 18px;
+    background: #ffffffc4;
+    box-shadow: 0 18px 40px -22px #18223055;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.gf-hl-chip b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.gf-hl-chip small { display: block; color: #667085; font-size: 11.5px; line-height: 1.4; }
+.gf-hl-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    color: #fff;
+    transition: background .8s ease;
+}
+/* Chips wait hidden only when JS will reveal them. */
+.gf-hl-animate .gf-hl-chip { opacity: 0; transform: translateY(10px) scale(.96); }
+.gf-hl-animate.is-visible .gf-hl-chip { animation: gf-hl-pop .7s cubic-bezier(.2, .8, .3, 1.2) forwards; animation-delay: calc(.25s + var(--n) * .13s); }
+@keyframes gf-hl-pop { to { opacity: 1; transform: none; } }
+
+.gf-hl-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 6px auto 0;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background: #ffffffd9;
+    box-shadow: 0 10px 24px -14px #18223055;
+    font-size: 13px;
+    font-weight: 600;
+}
+.gf-hl-swatches button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 1px #18223026;
+    cursor: pointer;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+.gf-hl-swatches button:hover { transform: scale(1.08); }
+.gf-hl-swatches button[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c1); }
+.gf-hl-swatches button:focus-visible { outline: 2px solid #182230; outline-offset: 4px; }
+
+/* ---------- Specification story ---------- */
+.gf-story { display: grid; grid-template-columns: minmax(240px, 5fr) 7fr; gap: 28px; align-items: start; margin-top: 16px; }
+.gf-story:not(:has(.gf-story-stage)) { grid-template-columns: minmax(0, 1fr); }
+.gf-story-stage {
+    position: sticky;
+    top: 140px;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    height: min(480px, 72vh);
+    overflow: hidden;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #fff6ef, #f7f0ff 55%, #fdeff4);
+}
+.gf-story-aura { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: #6741D9; filter: blur(55px); opacity: .45; transition: background .9s ease; }
+.gf-story-disc { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 55%, #ffffff00 70%); }
+.gf-story-product {
+    position: relative;
+    width: min(230px, 70%);
+    height: 62%;
+    mix-blend-mode: multiply;
+    transition: transform .9s cubic-bezier(.2, .7, .3, 1);
+}
+.gf-story-product img { width: 100%; height: 100%; object-fit: contain; }
+.gf-story-badge {
+    position: absolute;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 10px 24px -14px #18223066;
+    color: #182230;
+    font-size: 13px;
+}
+.gf-story-badge span { width: 10px; height: 10px; border-radius: 50%; background: #6741D9; transition: background .9s ease; }
+
+/* Group colours stay in the Sunset family; battery keeps green as "charge". */
+.gf-story-group[data-story-group='display'] { --gc: #6741D9; }
+.gf-story-group[data-story-group='camera'] { --gc: #D6336C; }
+.gf-story-group[data-story-group='performance'] { --gc: #9C36B5; }
+.gf-story-group[data-story-group='battery'] { --gc: #2F9E44; }
+.gf-story-group[data-story-group='build'] { --gc: #E8590C; }
+.gf-story-group[data-story-group='connectivity'] { --gc: #5C7CFA; }
+.gf-story-group[data-story-group='sound'] { --gc: #E67700; }
+.gf-story-group[data-story-group='more'] { --gc: #64748b; }
+.gf-story-group {
+    margin-bottom: 16px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--paper);
+    transition: border-color .35s ease, box-shadow .35s ease, transform .35s ease;
+}
+.gf-story-group.is-active { border-color: var(--gc); box-shadow: 0 18px 36px -24px var(--gc); transform: translateX(-6px); }
+.gf-story-group h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 16px; }
+.gf-story-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--gc); color: #fff; }
+.gf-story-icon svg { width: 18px; height: 18px; }
+.gf-story-group .gf-specs { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 7px 14px; margin: 0; font-size: 13px; }
+.gf-story-group .gf-specs dt { color: var(--muted); }
+.gf-story-group .gf-specs dd { margin: 0; overflow-wrap: anywhere; }
+.gf-story-meters { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.gf-meter { display: grid; grid-template-columns: minmax(110px, 34%) 1fr auto; align-items: center; gap: 2px 12px; font-size: 12px; }
+.gf-meter-label { color: var(--muted); }
+.gf-meter-bar { height: 8px; overflow: hidden; border-radius: 99px; background: var(--line); }
+.gf-meter-bar i { display: block; width: var(--w); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gc), #fb923c); transform-origin: left; transition: transform 1s cubic-bezier(.2, .7, .3, 1); }
+.gf-story-animate .gf-story-group:not(.is-seen) .gf-meter-bar i { transform: scaleX(0); }
+.gf-meter b { font-size: 12px; text-align: right; }
+.gf-meter small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 860px) {
+    .gf-hl-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; }
+    .gf-hl-stage--solo { grid-template-columns: minmax(0, 1fr); }
+    .gf-hl-center { grid-column: 1 / -1; order: -1; height: 330px; }
+    .gf-hl-product { height: 290px; width: min(240px, 100%); }
+    .gf-hl-lines { display: none; }
+    .gf-hl-chips { gap: 10px; width: 100%; }
+    .gf-hl-chip { gap: 9px; padding: 10px; border-radius: 14px; }
+    .gf-hl-chip b { font-size: 16px; }
+    .gf-hl-icon { width: 32px; height: 32px; border-radius: 10px; }
+    .gf-hl-icon svg { width: 17px; height: 17px; }
+    .gf-story { grid-template-columns: minmax(0, 1fr); }
+    .gf-story-stage { display: none; }
+    .gf-story-group.is-active { transform: none; }
+}
+@media (max-width: 420px) {
+    .gf-hl-stage { grid-template-columns: minmax(0, 1fr); }
+    .gf-story-group .gf-specs, .gf-meter { grid-template-columns: minmax(0, 1fr); }
+    .gf-meter b { text-align: left; }
+    .gf-meter small { grid-column: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gf-hl-aura, .gf-hl-product img, .gf-hl-shadow, .gf-hl-sparks i, .gf-hl-runner { animation: none; }
+    .gf-hl-product, .gf-hl-product img, .gf-story-product, .gf-story-group, .gf-meter-bar i { transition: none; }
+    .gf-story-animate .gf-story-group:not(.is-seen) .gf-meter-bar i { transform: none; }
+}
+@media (forced-colors: active) {
+    .gf-hl-aura, .gf-hl-sparks, .gf-hl-lines, .gf-story-aura { display: none; }
+    .gf-story-group.is-active { outline: 2px solid Highlight; }
+}

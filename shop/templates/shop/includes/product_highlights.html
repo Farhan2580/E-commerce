@@ -1,0 +1,22 @@
+{# Highlights stage: the product floats (its white photo background blends away), key specs sit around it, and colour swatches turn it to another finish. Styles: product-visual.css; behaviour: product-visual.js #}
+{% if stage_image %}
+<section class="gf-highlights" aria-labelledby="highlights-heading" data-highlights data-product-name="{{ product.name }}" style="--c1:{{ active_swatch.glow1|default:'#8b5cf6' }};--c2:{{ active_swatch.glow2|default:'#f472b6' }}">
+    <div class="gf-hl-head">
+        <p>{% if product.brand %}{{ product.brand.name }} · {% endif %}{{ product.category.name }}</p>
+        <h2 id="highlights-heading">{{ product.name }}<span class="gf-sr-only"> highlights</span></h2>
+    </div>
+    <div class="gf-hl-stage{% if not highlights_left %} gf-hl-stage--solo{% endif %}" data-hl-stage>
+        <span class="gf-hl-aura" aria-hidden="true"></span>
+        <svg class="gf-hl-lines" data-hl-lines aria-hidden="true"></svg>
+        {% if highlights_left %}<ul class="gf-hl-chips gf-hl-chips--left" aria-label="Key specifications">{% for item in highlights_left %}{% include 'shop/includes/highlight_chip.html' with side='left' %}{% endfor %}</ul>{% endif %}
+        <div class="gf-hl-center">
+            <span class="gf-hl-ring" aria-hidden="true"></span>
+            <span class="gf-hl-shadow" aria-hidden="true"></span>
+            <div class="gf-hl-product" data-hl-product><img src="{{ stage_image }}" alt="{{ product.name }}{% if active_swatch %} in {{ active_swatch.name }}{% endif %}" width="380" height="480" decoding="async" data-hl-image></div>
+            <div class="gf-hl-sparks" data-hl-sparks aria-hidden="true"></div>
+        </div>
+        {% if highlights_right %}<ul class="gf-hl-chips gf-hl-chips--right" aria-label="More key specifications">{% for item in highlights_right %}{% include 'shop/includes/highlight_chip.html' with side='right' %}{% endfor %}</ul>{% endif %}
+    </div>
+    {% if swatches %}<div class="gf-hl-swatches" role="group" aria-label="Choose a colour">{% for swatch in swatches %}<button type="button" data-swatch data-variant="{{ swatch.variant }}" data-name="{{ swatch.name }}" data-image="{{ swatch.image }}" data-glow1="{{ swatch.glow1 }}" data-glow2="{{ swatch.glow2 }}" data-label="{{ swatch.label }} · ৳{{ swatch.price|floatformat:'-2g' }}" aria-pressed="{% if swatch.active %}true{% else %}false{% endif %}" aria-label="{{ swatch.name }}, from ৳{{ swatch.price|floatformat:'-2g' }}" style="--dot:{{ swatch.dot }}"></button>{% endfor %}<span data-swatch-label aria-live="polite">{{ active_swatch.label }} · ৳{{ active_swatch.price|floatformat:'-2g' }}</span></div>{% endif %}
+</section>
+{% endif %}

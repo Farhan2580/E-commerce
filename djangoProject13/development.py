@@ -10,3 +10,5 @@ ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 # to use settings.py and collected assets; these flags are development-only.
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = True
+# Hashed (manifest) file names need collectstatic; serve source names locally.
+STORAGES = {**STORAGES, 'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}}  # noqa: F405
