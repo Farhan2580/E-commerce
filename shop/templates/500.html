@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+{# Rendered without request context or database access, so it stands alone. #}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Something went wrong | GadgetFlow</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Inter, system-ui, sans-serif; background: #f7f8fc; color: #182230; text-align: center; }
+        @media (prefers-color-scheme: dark) { body { background: #171f2c; color: #f0f4fc; } p { color: #b7c2d2 !important; } }
+        main { max-width: 520px; }
+        .brand { font-size: 30px; font-weight: 800; letter-spacing: -1.4px; margin: 0 0 28px; }
+        .brand span { background: linear-gradient(100deg, #FF5036, #FF7A18 40%, #AE28EC 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        h1 { font-size: clamp(26px, 5vw, 38px); letter-spacing: -1px; margin: 0 0 12px; }
+        p { color: #667085; line-height: 1.6; margin: 0 0 24px; }
+        a { display: inline-block; padding: 13px 22px; border-radius: 12px; background: #FF7A18; color: #182230; font-weight: 700; text-decoration: none; }
+        a:focus-visible { outline: 3px solid #A84408; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+<main>
+    <p class="brand">Gadget<span>Flow</span></p>
+    <h1>Something went wrong on our side</h1>
+    <p>Your cart is safe. Please try again in a moment; if it keeps happening, contact us and we will sort it out.</p>
+    <a href="/">Back to the home page</a>
+</main>
+</body>
+</html>

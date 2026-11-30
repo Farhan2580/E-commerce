@@ -1,0 +1,20 @@
+{# Specifications as a story: groups on the right; the product on the left turns to each group as it scrolls into view. Meters compare with other products in the same category. #}
+<div class="gf-story" data-story>
+    {% if stage_image %}<div class="gf-story-stage" aria-hidden="true">
+        <span class="gf-story-aura" data-story-aura></span>
+        <span class="gf-story-disc"></span>
+        <div class="gf-story-product" data-story-product><img src="{{ stage_image }}" alt="" width="300" height="380" loading="lazy" decoding="async" data-story-image></div>
+        <p class="gf-story-badge"><span data-story-dot></span><b data-story-name>{{ spec_groups.0.title }}</b></p>
+    </div>{% endif %}
+    <div class="gf-story-groups">{% for group in spec_groups %}
+        <article class="gf-story-group{% if forloop.first %} is-active{% endif %}" data-story-group="{{ group.slug }}" data-title="{{ group.title }}" aria-labelledby="spec-group-{{ group.slug }}">
+            <h3 id="spec-group-{{ group.slug }}"><span class="gf-story-icon">{% include 'shop/includes/visual_icon.html' with icon=group.icon %}</span>{{ group.title }}</h3>
+            <dl class="gf-specs">{% for key, value in group.rows %}
+                <dt>{{ key }}</dt>
+                <dd>{{ value }}</dd>{% endfor %}</dl>
+            {% if group.meters %}<div class="gf-story-meters">{% for meter in group.meters %}
+                <div class="gf-meter"><span class="gf-meter-label">{{ meter.label }}</span><span class="gf-meter-bar" role="img" aria-label="{{ meter.label }} {{ meter.value }}: {{ meter.note }}"><i style="--w:{{ meter.percent }}%"></i></span><b>{{ meter.value }}</b><small>{{ meter.note }}</small></div>{% endfor %}
+            </div>{% endif %}
+        </article>{% endfor %}
+    </div>
+</div>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Page not found | GadgetFlow{% endblock %}
+{% block content %}
+<section class="gf-shell gf-error-page" aria-labelledby="error-heading">
+    <p class="gf-error-code" aria-hidden="true">404</p>
+    <h1 id="error-heading">This page isn’t here</h1>
+    <p>The link may be old, or the product may have been removed. Search for what you need, or pick up where most shoppers start.</p>
+    <form class="gf-error-search" action="{% url 'product_list' %}" method="get" role="search">
+        <label class="gf-sr-only" for="error-search">Search products and brands</label>
+        <input id="error-search" name="q" type="search" placeholder="Search products and brands" autocomplete="off">
+        <button class="gf-button gf-button-primary">Search</button>
+    </form>
+    <nav class="gf-error-links" aria-label="Popular pages"><a href="{% url 'home' %}">Home</a><a href="{% url 'product_list' %}">All products</a><a href="{% url 'offers' %}">Offers</a><a href="{% url 'track_order' %}">Track an order</a></nav>
+</section>
+{% endblock %}

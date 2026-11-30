@@ -22,6 +22,13 @@
             document.body.classList.toggle('gf-purchase-visible', entries[0].isIntersecting);
         }).observe(purchase);
     }
-    // Both shortcuts remain in the same fixed stack even when the footer enters
-    // the viewport; moving comparison into flow can collide with the portrait.
+    // At the end of the page the floating shortcuts make room for the footer's
+    // last row (payment badges, policy links): CSS folds the WhatsApp greeting
+    // into the portrait and fades the compare button until the visitor scrolls up.
+    const footerEnd = document.querySelector('.gf-footer-bottom');
+    if (footerEnd && 'IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+            document.body.classList.toggle('gf-footer-end', entries[0].isIntersecting);
+        }).observe(footerEnd);
+    }
 })();

@@ -525,3 +525,63 @@ body:has(.gf-product-reference){
 
 }
 
+
+/* "Find the right match": three helper tiles instead of a line of links. */
+.gf-product-helpers h2 { margin-bottom: 14px; }
+.gf-helper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+}
+.gf-helper {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    row-gap: 4px;
+    align-items: start;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+/* The price alert is a disclosure: its summary carries the tile layout so it
+   stays a real, focusable control. */
+.gf-helper-alert { display: block; }
+.gf-helper > summary {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    row-gap: 4px;
+    align-items: start;
+    cursor: pointer;
+    list-style: none;
+}
+.gf-helper > summary::-webkit-details-marker { display: none; }
+.gf-helper-icon {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c3aed1f, #ff7a181f);
+    color: #7C3AED;
+}
+html[data-theme='dark'] .gf-helper-icon { color: #c4b5fd; }
+.gf-helper strong { font-size: 14px; line-height: 1.35; }
+.gf-helper small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.gf-helper-alert[open] { grid-column: 1 / -1; }
+.gf-helper-alert > :not(summary) { margin-top: 12px; }
+.gf-helper:hover, .gf-helper:focus-within { border-color: #7c3aed59; box-shadow: 0 14px 28px -20px #7c3aed66; }
+a.gf-helper:hover { transform: translateY(-2px); }
+.gf-helper:focus-visible, .gf-helper > summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+@media (max-width: 900px) {
+    .gf-helper-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gf-helper { transition: none; }
+    a.gf-helper:hover { transform: none; }
+}

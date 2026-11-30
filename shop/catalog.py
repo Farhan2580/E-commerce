@@ -86,6 +86,7 @@ def collection_presentation(request, selected, scope):
     title = item.page_title if item and item.page_title else label
     return {'title': title, 'label': label,
             'intro': item.introduction if item and item.introduction else f'Explore the {label} collection at GadgetFlow.',
+            'has_intro': bool(item and item.introduction),
             'banner': item.hero_image.url if item and item.hero_image else '',
             'products': list(scope.exclude(image='').filter(image__isnull=False).distinct()[:3]),
             'clear_url': reverse('product_list') + ('?' + params.urlencode() if params else '')}

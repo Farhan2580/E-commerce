@@ -20,8 +20,8 @@
 
 <div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-4.2+-092E20?style=for-the-badge&logo=django&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-6.1-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-Deployed-46E3B7?style=for-the-badge&logo=render&logoColor=white)
 ![Cloudinary](https://img.shields.io/badge/Cloudinary-Media_Storage-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)
@@ -114,13 +114,14 @@
 │   └── 🔗 urls.py            # Root URL routing
 │
 ├── 📁 shop/                  # 🛍️  Main application
-│   ├── 📊 models/            # Product, Order, Category
-│   ├── 🧠 views/             # Business logic & APIs
+│   ├── models.py            # Product, Order, Category
+│   ├── views.py             # Business logic & APIs
 │   ├── 🎨 templates/         # Django HTML templates
+│   ├── static/             # CSS, JS, assets
 │   └── 🔗 urls.py            # App-level routes
 │
 ├── 🖼️  media/                # Cloudinary media references
-├── 🎨 static/                # CSS, JS, assets
+├── docs/                    # Deployment, media, payments and storefront guides
 ├── ⚡ manage.py              # Django CLI
 └── 📋 requirements.txt       # Python dependencies
 ```

@@ -51,7 +51,7 @@
             observer.unobserve(entry.target);
         });
     }, {threshold: .05}) : null;
-    const observe = () => document.querySelectorAll('.gf-card, .gf-section-heading, .gf-category-tiles > a').forEach((node, index) => {
+    const observe = () => document.querySelectorAll('.gf-card, .gf-section-heading, .gf-category-tiles > a, .gf-service-strip > a').forEach((node, index) => {
         if (seen.has(node)) return;
         seen.add(node);
         node.style.setProperty('--stagger', `${index % 5 * 45}ms`);

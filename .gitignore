@@ -14,3 +14,7 @@ db.sqlite3-*
 *.sqlite3-*
 catalog-export*.json
 catalog-backup*.json
+.idea/
+
+# Brainstorm mockups (local only)
+.superpowers/

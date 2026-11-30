@@ -1,29 +1,28 @@
-<article class="gf-card" data-product-id="{{ product.pk }}">
-    <div class="gf-card-media">{% if product.discount_percent %}
-        <span class="gf-discount">Save {{ product.discount_percent }}%</span>{% endif %}<a class="gf-card-image"
-                                                                                           href="{% url 'product_detail' product.pk %}"
-                                                                                           aria-label="View {{ product.name }}">
-        {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" width="320" height="320" loading="lazy"
-                 decoding="async">{% else %}<span class="gf-image-placeholder">Image coming soon</span>{% endif %}</a>
-    </div>
-    <div class="gf-card-tools"><a href="{% url 'quick_view' product.pk %}" data-quick-view>Quick view</a>
-        <form method="post" action="{% url 'compare_toggle' product.pk %}" data-compare-form data-product-id="{{ product.pk }}">{% csrf_token %}<input type="hidden" name="action" value="{% if product.pk in compare_ids %}remove{% else %}add{% endif %}"><button aria-label="Compare {{ product.name }}" aria-pressed="{% if product.pk in compare_ids %}true{% else %}false{% endif %}"><span data-compare-label>{% if product.pk in compare_ids %}Compared{% else %}Compare{% endif %}</span></button></form></div>
-    <div class="gf-card-body"><p class="gf-card-category">{{ product.category.name }}</p>
-        <h3 class="gf-card-title"><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
-        <p class="gf-card-price">{% if product.has_variants %}<small>From </small>{% endif %}
-            ৳{{ product.selling_price|floatformat:'-2g' }}{% if product.discount_percent %}
-                <span class="gf-price-comparison"><del>৳{{ product.display_original_price|floatformat:'-2g' }}</del><small class="gf-saving-amount">৳{{ product.discount_amount|floatformat:'-2g' }} OFF</small></span>{% endif %}</p>
-        <p class="gf-stock {% if not product.can_purchase %}gf-unavailable{% endif %}">{{ product.availability }}</p>
-        <div class="gf-card-actions">{% if product.has_variants %}
-            <a class="gf-button gf-button-primary" href="{% url 'product_detail' product.pk %}">Choose
-                options</a>{% else %}
-            <form action="{% url 'add_to_cart' product.pk %}" method="post" data-cart-form>{% csrf_token %}
-                <button class="gf-button gf-button-primary" {% if not product.can_purchase %}disabled{% endif %}>Add to
-                    Cart
-                </button>
-            </form>{% endif %}
+{# Product card: photo with icon tools on top, then name, price and one main action. Styles: cards.css #}
+<article class="gf-card gf-pc" data-product-id="{{ product.pk }}">
+    <div class="gf-pc-media">
+        <a class="gf-pc-image" href="{% url 'product_detail' product.pk %}" aria-label="View {{ product.name }}">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" width="320" height="320" loading="lazy" decoding="async">{% else %}{% include 'shop/includes/photo_placeholder.html' %}{% endif %}</a>
+        {% if product.discount_percent %}<span class="gf-pc-badge">Save {{ product.discount_percent }}%</span>{% endif %}
+        <div class="gf-pc-tools">
             {% include 'shop/includes/wishlist_button.html' with show_wishlist_label=False %}
+            <form method="post" action="{% url 'compare_toggle' product.pk %}" data-compare-form data-product-id="{{ product.pk }}">{% csrf_token %}<input type="hidden" name="action" value="{% if product.pk in compare_ids %}remove{% else %}add{% endif %}"><button class="gf-pc-tool" data-tip="Compare" aria-label="Compare {{ product.name }}" aria-pressed="{% if product.pk in compare_ids %}true{% else %}false{% endif %}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg><span class="gf-sr-only" data-compare-label>{% if product.pk in compare_ids %}Compared{% else %}Compare{% endif %}</span></button></form>
+            <a class="gf-pc-tool" href="{% url 'quick_view' product.pk %}" data-quick-view data-tip="Quick view" aria-label="Quick view: {{ product.name }}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+        </div>
+    </div>
+    <div class="gf-pc-body">
+        <p class="gf-pc-category">{{ product.category.name }}</p>
+        <h3 class="gf-pc-title"><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+        <div class="gf-pc-bottom">
+            <p class="gf-pc-price">{% if product.has_variants %}<small>From</small> {% endif %}<strong>৳{{ product.selling_price|floatformat:'-2g' }}</strong>{% if product.discount_percent %}<del>৳{{ product.display_original_price|floatformat:'-2g' }}</del>{% endif %}</p>
+            {% if product.discount_percent %}<p class="gf-pc-saving">৳{{ product.discount_amount|floatformat:'-2g' }} OFF</p>{% endif %}
+            {# Untracked legacy stock says nothing useful on a card, so only real stock states show. #}
+            {% if product.availability != 'Availability confirmed with order' %}<p class="gf-pc-stock{% if not product.can_purchase %} gf-unavailable{% endif %}">{{ product.availability }}</p>{% endif %}
+            <div class="gf-pc-actions">{% if product.has_variants %}
+                <a class="gf-button gf-button-primary" href="{% url 'product_detail' product.pk %}">Choose options</a>{% else %}
+                <form action="{% url 'add_to_cart' product.pk %}" method="post" data-cart-form>{% csrf_token %}
+                    <button class="gf-button gf-button-primary" {% if not product.can_purchase %}disabled{% endif %}>{% if product.can_purchase %}Add to Cart{% else %}Out of stock{% endif %}</button>
+                </form>{% endif %}
+            </div>
         </div>
     </div>
 </article>

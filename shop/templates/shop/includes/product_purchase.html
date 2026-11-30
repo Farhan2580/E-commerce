@@ -9,7 +9,8 @@
   <span class="gf-detail-discount" data-detail-discount {% if not product.discount_percent %}hidden{% endif %}>৳{{ product.discount_amount|floatformat:'-2g' }} OFF</span>
   <del data-detail-original data-base-original="{{ product.display_original_price|default:'' }}" {% if not product.discount_percent %}hidden{% endif %}>৳{{ product.display_original_price|floatformat:'-2g' }}</del>
   <p class="gf-detail-meta"><strong>Availability:</strong> <span data-detail-stock>{{ product.availability }}</span></p>
-  <p class="gf-detail-meta"><strong>Code:</strong> <span data-detail-sku>{% if initial_variant %}{{ initial_variant.sku|default:'Not provided' }}{% elif product.has_variants %}Choose an option{% else %}Not provided{% endif %}</span></p>
+  {# Only options carry a product code; the line is left out rather than showing "Not provided". #}
+  {% if product.has_variants %}<p class="gf-detail-meta" data-detail-sku-row{% if initial_variant and not initial_variant.sku %} hidden{% endif %}><strong>Code:</strong> <span data-detail-sku>{% if initial_variant %}{{ initial_variant.sku }}{% else %}Choose an option{% endif %}</span></p>{% endif %}
 </div>
 <form action="{% url 'add_to_cart' product.pk %}" method="post" data-cart-form class="gf-buy-form" data-default-image="{{ gallery_images.0.url }}">
   {% csrf_token %}{% if product.has_variants %}

@@ -1,0 +1,1 @@
+<li class="gf-hl-chip" data-side="{{ side }}"><span class="gf-hl-icon">{% include 'shop/includes/visual_icon.html' with icon=item.icon %}</span><span><b{% if item.number is not None %} data-count="{{ item.number|stringformat:'s' }}" data-unit="{{ item.unit }}" data-decimals="{{ item.decimals }}"{% endif %}>{{ item.value }}</b><small>{{ item.label }}</small></span></li>

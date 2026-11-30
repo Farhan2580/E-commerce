@@ -1,19 +1,26 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block extra_head %}{% if showroom_products %}<link rel="stylesheet" href="{% static 'shop/showroom.css' %}">{% endif %}{% endblock %}
 {% block content %}
 <div class="gf-home-sections">
     <h1 class="gf-sr-only">GadgetFlow — tech and everyday essentials</h1>
+    {% if showroom_products %}{% include 'shop/includes/showroom.html' %}{% endif %}
     <div class="gf-shell gf-home-top">
         <section class="gf-promo-layout" aria-label="GadgetFlow promotions">
             <div class="gf-carousel" data-carousel aria-roledescription="carousel" aria-label="Promotional banners">
                 {% for banner in banners %}
-                    <article class="gf-banner {% if banner.image %}gf-banner-upload{% endif %}" data-slide
+                    <article class="gf-banner {% if banner.image or banner.video %}gf-banner-upload{% endif %}{% if banner.video %} gf-banner-video{% endif %}" data-slide
                              {% if not forloop.first %}hidden{% endif %}
                              aria-label="Promotion {{ forloop.counter }} of {{ banners|length }}">
-                        {% if banner.image %}
+                        {% if banner.video %}
+                            <a href="{{ banner.link }}" aria-label="{{ banner.title }}"><video data-autoplay-video muted loop playsinline preload="none" width="960" height="480"{% if banner.image %} poster="{{ banner.image.url }}"{% endif %}><source data-src="{{ banner.video.url }}" type="{{ banner.video_type }}"></video></a>
+                            <a class="gf-banner-image-link" href="{{ banner.link }}">{{ banner.button_label }} →</a>
+                        {% elif banner.image %}
                             <a href="{{ banner.link }}"><img src="{{ banner.image.url }}" alt="{{ banner.title }}"
                                                              width="960" height="480"
                                                              {% if forloop.first %}fetchpriority="high"
                                                              {% else %}loading="lazy"{% endif %}></a>
+                            <img class="gf-banner-backdrop" src="{{ banner.image.url }}" alt="" aria-hidden="true" width="960" height="480"{% if not forloop.first %} loading="lazy"{% endif %}>
                             <a class="gf-banner-image-link" href="{{ banner.link }}">{{ banner.button_label }} →</a>
                         {% else %}
                             <div class="gf-banner-copy"><p>Discover it at GadgetFlow</p>
@@ -56,11 +63,15 @@
         <div class="gf-category-tiles">{% for category in featured_categories %}
             <a href="{% url 'product_list' %}?category={{ category.pk }}">{% if category.image %}
                 <img src="{{ category.image.url }}" alt="" width="40" height="40" loading="lazy">
-                {% else %}{% with category.products.first as item %}{% if item.image %}
+                {% else %}{% with category.tile_products.0 as item %}{% if item.image %}
                     <img src="{{ item.image.url }}" alt="" width="40" height="40" loading="lazy">{% else %}
                     <span class="gf-category-symbol" aria-hidden="true">▦</span>{% endif %}{% endwith %}{% endif %}
                 <span>{{ category.name }}</span></a>{% endfor %}</div>
     </section>
+    {% if recently_viewed %}<section class="gf-shell gf-section gf-recent" aria-labelledby="recent-heading">
+        <div class="gf-section-heading"><h2 id="recent-heading">Pick up where you <span>left off</span></h2></div>
+        <div class="gf-grid gf-recent-grid">{% include 'shop/includes/product_grid.html' with products=recently_viewed %}</div>
+    </section>{% endif %}
     {% if search_query or selected_category %}
         <section class="gf-shell gf-section">
             <div class="gf-section-heading"><h2>Search <span>results</span></h2><a href="{% url 'home' %}">Clear
@@ -98,10 +109,18 @@
     {% if featured_brands %}
         <section class="gf-shell gf-section">
             <div class="gf-section-heading"><h2>Explore by <span>brand</span></h2></div>
+            {% if featured_brands|length >= 5 %}{# A slow, endless line of logos; the second copy only closes the loop. #}
+            <div class="gf-brand-marquee" style="--brand-count:{{ featured_brands|length }}"><div class="gf-brand-track">
+                <div class="gf-brand-tiles">{% for brand in featured_brands %}<a href="{% url 'product_list' %}?brand={{ brand.pk }}">{% if brand.logo %}<img src="{{ brand.logo.url }}" alt="{{ brand.name }}" width="140" height="60" loading="lazy">{% else %}{{ brand.name }}{% endif %}</a>{% endfor %}</div>
+                <div class="gf-brand-tiles" aria-hidden="true">{% for brand in featured_brands %}<a href="{% url 'product_list' %}?brand={{ brand.pk }}" tabindex="-1">{% if brand.logo %}<img src="{{ brand.logo.url }}" alt="" width="140" height="60" loading="lazy">{% else %}{{ brand.name }}{% endif %}</a>{% endfor %}</div>
+            </div></div>
+            {% else %}
             <div class="gf-brand-tiles">{% for brand in featured_brands %}
                 <a href="{% url 'product_list' %}?brand={{ brand.pk }}">{% if brand.logo %}
                     <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" width="140" height="60"
                          loading="lazy">{% else %}{{ brand.name }}{% endif %}</a>{% endfor %}</div>
+            {% endif %}
         </section>{% endif %}
 </div>
 {% endblock %}
+{% block scripts %}{% if showroom_products %}<script src="{% static 'shop/showroom.js' %}" defer></script>{% endif %}{% endblock %}

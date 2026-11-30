@@ -1,9 +1,11 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.files.uploadedfile import UploadedFile
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from decimal import Decimal
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+import re
 import uuid
 
 
@@ -18,6 +20,50 @@ def validate_public_https(value):
     parts = urlsplit(value)
     if parts.scheme != 'https' or not parts.hostname or parts.username or parts.password:
         raise ValidationError('Use a public https:// URL without embedded credentials.')
+
+
+# MP4 (H.264) and WebM play in every current browser; 50 MB keeps phones loading quickly.
+VIDEO_EXTENSIONS = ('mp4', 'webm')
+VIDEO_MAX_BYTES = 50 * 1024 * 1024
+VIDEO_HELP = 'MP4 or WebM, up to 50 MB.'
+
+
+def validate_video_file(value):
+    FileExtensionValidator(VIDEO_EXTENSIONS, 'Upload an MP4 or WebM video.')(value)
+    # Only a new upload is measured; a saved file is not re-read from storage on every edit.
+    new_upload = isinstance(value, UploadedFile) or getattr(value, '_committed', True) is False
+    if new_upload and value.size > VIDEO_MAX_BYTES:
+        raise ValidationError('This video is larger than 50 MB. Compress or shorten it, then upload it again.')
+
+
+def video_mime(file):
+    return 'video/webm' if file.name.lower().endswith('.webm') else 'video/mp4'
+
+
+YOUTUBE_ID = re.compile(r'[A-Za-z0-9_-]{11}')
+
+
+def youtube_id(url):
+    """The video ID from a YouTube watch, share, embed or Shorts link, else ''."""
+    parts = urlsplit(url or '')
+    host = (parts.hostname or '').lower()
+    for prefix in ('www.', 'm.'):
+        host = host.removeprefix(prefix)
+    path = [part for part in parts.path.split('/') if part]
+    candidate = ''
+    if parts.scheme == 'https' and host == 'youtu.be' and path:
+        candidate = path[0]
+    elif parts.scheme == 'https' and host in {'youtube.com', 'youtube-nocookie.com'}:
+        if path == ['watch']:
+            candidate = parse_qs(parts.query).get('v', [''])[0]
+        elif len(path) >= 2 and path[0] in {'embed', 'shorts', 'live'}:
+            candidate = path[1]
+    return candidate if YOUTUBE_ID.fullmatch(candidate) else ''
+
+
+def validate_youtube_url(value):
+    if not youtube_id(value):
+        raise ValidationError('Paste a YouTube video link, such as https://www.youtube.com/watch?v=… or https://youtu.be/….')
 
 
 class Category(models.Model):
@@ -65,6 +111,8 @@ class NavigationItem(models.Model):
 
 
 class Product(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], help_text='Purchase cost per unit. Blank means unknown; used only in staff analytics.')
     low_stock_threshold = models.PositiveIntegerField(default=5)
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='products')
     name = models.CharField(max_length=200)
@@ -81,6 +129,18 @@ class Product(models.Model):
     position = models.PositiveIntegerField(default=0)
     specifications = models.JSONField(default=dict, blank=True,
                                       help_text='An object of specification names and values.')
+    video = models.FileField(upload_to='product_videos/', blank=True, validators=[validate_video_file],
+                             help_text=VIDEO_HELP + ' Shown under the product photos. Used instead of the YouTube link when both are set.')
+    video_url = models.URLField('YouTube link', max_length=300, blank=True, validators=[validate_youtube_url],
+                                help_text='Optional YouTube video, such as an unboxing or review.')
+
+    @property
+    def video_type(self):
+        return video_mime(self.video)
+
+    @property
+    def youtube_video_id(self):
+        return youtube_id(self.video_url)
 
     def clean(self):
         if self.price is not None and self.price < 0:
@@ -139,6 +199,7 @@ class Product(models.Model):
 class Order(models.Model):
     class Meta:
         permissions = [('record_cod_collection', 'Can record cash on delivery collection'),
+                       ('view_store_analytics', 'Can view store analytics and export reports'),
                        ('verify_manual_payment', 'Can verify manual payment against merchant records')]
 
     @property
@@ -207,6 +268,9 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], editable=False,
+        help_text='Purchase cost snapshot at checkout. Historical unknown costs stay blank.')
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
     quantity = models.PositiveIntegerField()
@@ -263,6 +327,29 @@ class Offer(models.Model):
             raise ValidationError({'ends_at': 'End must be after the start.'})
 
 
+class TickerMessage(models.Model):
+    """A short note in the moving discount line at the top of every page. Live
+    messages run first, then the products that are on discount."""
+    text = models.CharField(max_length=140, help_text='For example: Free delivery inside Dhaka this week.')
+    link = models.CharField(max_length=500, blank=True, validators=[validate_store_link],
+                            help_text='Optional page to open, such as /offers/ or an https:// address.')
+    is_active = models.BooleanField('Show', default=True)
+    starts_at = models.DateTimeField(null=True, blank=True, help_text='Blank shows it straight away.')
+    ends_at = models.DateTimeField(null=True, blank=True, help_text='Blank keeps it until you switch it off.')
+    position = models.PositiveIntegerField(default=0, help_text='Lower numbers run first.')
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = 'discount line message'
+
+    def __str__(self):
+        return self.text
+
+    def clean(self):
+        if self.starts_at and self.ends_at and self.ends_at <= self.starts_at:
+            raise ValidationError({'ends_at': 'End must be after the start.'})
+
+
 class Preorder(models.Model):
     status = models.CharField(max_length=20, default='requested', choices=[(x, x.replace('_', ' ').title()) for x in ['requested', 'confirmed', 'ordered', 'in_transit', 'ready', 'completed', 'cancelled']])
     estimated_arrival = models.DateField(null=True, blank=True)
@@ -301,6 +388,8 @@ class Brand(models.Model):
 
 
 class ProductVariant(models.Model):
+    cost_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(Decimal('0'))], help_text='Cost for this specific option. Blank means unknown; no base-cost fallback.')
     ram = models.CharField(max_length=60, blank=True)
     warranty = models.CharField(max_length=100, blank=True, help_text='Verified option warranty, e.g. Official 1 year. Leave blank if unknown.')
     image = models.ImageField(upload_to='variant_images/', blank=True, help_text='Optional actual option image; cart falls back to the product image.')
@@ -347,6 +436,8 @@ class Banner(models.Model):
     title = models.CharField(max_length=150)
     description = models.CharField(max_length=300, blank=True)
     image = models.ImageField(upload_to='banners/', blank=True)
+    video = models.FileField(upload_to='banner_videos/', blank=True, validators=[validate_video_file],
+                             help_text=VIDEO_HELP + ' Optional. Plays silently on a loop in place of the image; the image shows while it loads.')
     product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
     link = models.CharField(max_length=500, default='/products/', validators=[validate_store_link])
     button_label = models.CharField(max_length=40, default='Shop now')
@@ -355,6 +446,10 @@ class Banner(models.Model):
 
     class Meta:
         ordering = ['position', 'pk']
+
+    @property
+    def video_type(self):
+        return video_mime(self.video)
 
     def __str__(self):
         return self.title
@@ -430,6 +525,14 @@ class StoreSettings(models.Model):
     privacy_policy = models.TextField(blank=True)
     returns_policy = models.TextField(blank=True)
     shipping_policy = models.TextField(blank=True)
+    showroom_video = models.FileField(upload_to='showroom_videos/', blank=True, validators=[validate_video_file],
+                                      help_text=VIDEO_HELP + ' Optional. Plays silently behind the 3D showroom at the top of the home page.')
+    show_discount_line = models.BooleanField('Show the moving discount line', default=True,
+                                             help_text='Runs your discount line messages, then products whose price is below their original price.')
+
+    @property
+    def showroom_video_type(self):
+        return video_mime(self.showroom_video)
 
     def save(self, *args, **kwargs):
         self.pk = 1
@@ -774,3 +877,17 @@ class PCComponent(models.Model):
 from .payment_models import PaymentAttempt, PaymentReservation, ManualPaymentClaim, ManualPaymentAudit  # noqa: E402
 from .experience_models import (ProductPurpose, Compatibility, PriceAlert, CustomerNotification,
                                 ServiceClaim, ClaimEvent, RefundRecord, CatalogActivity)  # noqa: E402
+
+
+class AnalyticsEvent(models.Model):
+    KINDS = [('product_view', 'Product viewed'), ('cart_add', 'Added to bag'),
+             ('checkout', 'Checkout opened'), ('order', 'Order placed')]
+    visitor = models.CharField(max_length=64, db_index=True)
+    kind = models.CharField(max_length=20, choices=KINDS)
+    product = models.ForeignKey(Product, null=True, blank=True, on_delete=models.SET_NULL)
+    order = models.OneToOneField(Order, null=True, blank=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        default_permissions = ()
+        indexes = [models.Index(fields=['kind', 'created_at'], name='analytics_kind_date')]

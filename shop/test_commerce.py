@@ -254,7 +254,7 @@ class CommerceTests(TestCase):
     def test_owner_portrait_has_a_static_fallback_for_missing_cloud_media(self):
         BusinessLink.objects.create(kind='whatsapp', label_en='WhatsApp', url='https://wa.me/8801300972969',
                                     is_verified=True, image='business_profiles/farhan-whatsapp-portrait.png')
-        self.assertContains(self.client.get(reverse('home')), 'data-image-fallback="/static/shop/support/farhan-whatsapp-portrait.png"')
+        self.assertContains(self.client.get(reverse('home')), 'data-image-fallback="/static/shop/support/farhan-whatsapp-portrait.webp"')
 
 
 class PCBuilderTests(TestCase):

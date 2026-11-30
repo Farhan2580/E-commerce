@@ -99,6 +99,7 @@ html[data-theme=dark] .gf-mobile-menu-shortcuts a > span { color: #ffbd88; }
 .gf-service-strip .gf-service-icon { flex-basis: auto; }
 .gf-service-strip .gf-service-icon svg { width: 27px; height: 27px; }
 .gf-home-sections > .gf-section { padding-block: 22px; margin-block: 0; border-radius: 0; background: transparent; }
+.gf-home-sections > .gf-pastel-section { background: var(--peach); padding-inline: 14px; margin-block: 12px; border-radius: 18px; }
 .gf-section-heading, .gf-featured-categories .gf-section-heading { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 15px; }
 .gf-section-heading h2, .gf-featured-categories h2 { font-size: 20px; letter-spacing: -.7px; line-height: 1.25; }
 .gf-section-heading > a, .gf-slider-actions > a { border: 0; font-size: 10px; white-space: nowrap; color: var(--orange-dark); padding: 12px 0; min-height: 40px; }

@@ -11,7 +11,7 @@
                     href="{% url 'offers' %}">Offers</a><a href="{% url 'policy' 'contact' %}">Contact GadgetFlow</a>
             </div>
         </details>
-        <a class="gf-brand" href="{% url 'home' %}" aria-label="GadgetFlow home">Gadget<span>Flow</span><small>Tech.
+        <a class="gf-brand" href="{% url 'home' %}" aria-label="GadgetFlow home">{% include 'shop/includes/brand_wordmark.html' %}<small>Tech.
             Connected.</small></a>
         <div class="gf-search-wrap">
             <form class="gf-search" action="{% url 'product_list' %}" method="get" role="search">
@@ -20,6 +20,7 @@
                        placeholder="Search product, brand, and more…" value="{{ search_query|default:'' }}"
                        aria-controls="search-suggestions" aria-expanded="false"
                        data-suggest-url="{% url 'ajax_products' %}">
+                <kbd class="gf-search-key" aria-hidden="true" title="Press / to search">/</kbd>
                 <button type="submit" aria-label="Search">
                     <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <circle cx="10" cy="10" r="7"/>
@@ -33,7 +34,7 @@
         </div>
         <div class="gf-nav-actions"><button class="gf-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false">◐</button><a class="gf-nav-link" href="{% url 'preorder' %}">Pre-order</a><a
                 class="gf-nav-link gf-offers-link" href="{% url 'offers' %}">Offers</a><a
-                class="gf-icon-link gf-wishlist-link" href="{% url 'wishlist' %}" aria-label="Wishlist, {{ wishlist_ids|length }} saved products">♡<small data-wishlist-count>{{ wishlist_ids|length }}</small></a><a
+                class="gf-icon-link gf-wishlist-link" href="{% url 'wishlist' %}" aria-label="Wishlist, {{ wishlist_ids|length }} saved products">♡<small class="gf-wishlist-count" data-wishlist-count{% if not wishlist_ids %} hidden{% endif %}>{{ wishlist_ids|length }}</small></a><a
                 class="gf-icon-link gf-cart" href="{% url 'cart_view' %}" data-open-cart aria-label="Cart, {{ cart_count }} items">
             <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path d="m3 3 2 2 2 12h12l2-9H6"/>

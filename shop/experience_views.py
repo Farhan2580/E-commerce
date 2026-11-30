@@ -118,6 +118,10 @@ def add_lines(request, additions):
     cart_lines({'cart': cart}, strict=True)
     set_cart(request.session, cart)
 
+    from .analytics_tracking import track
+    for product, variant, qty in additions:
+        track(request, 'cart_add', product=product)
+
 
 @require_POST
 def buy_again(request, order_id):

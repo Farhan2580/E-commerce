@@ -510,7 +510,10 @@ class ShoppingTests(TestCase):
         self.client.post(url)
         self.assertTrue(Wishlist.objects.filter(user=self.user, product=self.product).exists())
         self.client.force_login(self.other)
-        self.assertNotContains(self.client.get(reverse('wishlist')), 'Test phone')
+        # The discount line above the header may name the product; the saved list must not.
+        response = self.client.get(reverse('wishlist'))
+        self.assertNotIn(self.product, response.context['products'])
+        self.assertNotIn('Test phone', response.content.decode().split('<main id="main-content">', 1)[1])
 
     def test_search_filter_sort_pagination_and_missing_images(self):
         response = self.client.get(reverse('product_list'), {'q': 'Test phone', 'category': self.category.pk,

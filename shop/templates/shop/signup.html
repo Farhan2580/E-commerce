@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
+{% block title %}Create an account | GadgetFlow{% endblock %}
 {% block content %}
-    <div class="gf-shell gf-page gf-narrow">
-        <section class="gf-panel"><h1>Create your account.</h1>
+    <div class="gf-shell gf-page gf-auth">
+        {% include 'shop/includes/auth_aside.html' %}
+        <section class="gf-panel gf-auth-form"><h1>Create your account.</h1>
             <form method="post" class="gf-form">{% csrf_token %}{{ form.as_p }}
                 <button class="gf-button gf-button-primary">Create account</button>
             </form>

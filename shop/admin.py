@@ -2,7 +2,7 @@ from django.contrib import admin
 from .models import (Banner, Brand, Category, HomeSection, Offer, Order, OrderItem,
                      Preorder, Product, ProductImage, ProductVariant, Review,
                      SectionProduct, StoreSettings, Wishlist)
-from .models import Coupon, CouponRedemption, OrderStatusEvent, SavedAddress, StockAlert
+from .models import Coupon, CouponRedemption, OrderStatusEvent, SavedAddress, StockAlert, TickerMessage
 from .models import BusinessLink, FAQ, InformationPage, InformationSection, ProductWarranty, SupportRequest
 from django.urls import reverse
 from django import forms
@@ -15,7 +15,8 @@ from .models import Outlet, FooterGroup
 from .models import NavigationItem
 from .models import DeliveryZone, PCComponent, ProductQuestion
 from .experience_admin import PurposeInline
-from .admin_helpers import WorkspaceAdmin, InventoryFilter, FulfillmentFilter
+from .admin_helpers import (WorkspaceAdmin, InventoryFilter, FulfillmentFilter, taka, ProductAttentionFilter,
+                            OrderCheckFilter, OfferEndFilter, ONLINE_PAYMENT_METHODS, ONLINE_UNPAID_MESSAGE)
 
 
 @admin.register(DeliveryZone)
@@ -97,9 +98,9 @@ class OrderAdminForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if self.instance.pk and self.instance.payment_method in {'CARD', 'ONLINE_BKASH', 'BKASH'}:
+        if self.instance.pk and self.instance.payment_method in ONLINE_PAYMENT_METHODS:
             if data.get('status') != self.instance.status and self.instance.payment_status != 'paid':
-                raise forms.ValidationError('Online orders require verified payment before changing fulfillment status. Use payment reconciliation for unpaid orders.')
+                raise forms.ValidationError(ONLINE_UNPAID_MESSAGE)
         return data
 
 
@@ -110,7 +111,7 @@ class VariantInline(admin.StackedInline):
     fieldsets = (
         ('Option identity', {'fields': ('name', 'sku')}),
         ('Filter values', {'fields': (('color', 'storage', 'ram'), ('size', 'warranty'))}),
-        ('Option pricing and stock', {'fields': (('price', 'compare_at_price', 'stock'), 'image')}),
+        ('Option pricing and stock', {'fields': (('price', 'compare_at_price', 'stock'), 'cost_price', 'image')}),
     )
 
 
@@ -185,14 +186,19 @@ class ProductAdmin(WorkspaceAdmin):
                        ('Brands', 'admin:shop_brand_changelist', 'shop.view_brand'),
                        ('Main navigation', 'admin:shop_navigationitem_changelist', 'shop.view_navigationitem'))
     form = ProductAdminForm
-    list_display = ('name', 'price', 'stock', 'category', 'brand', 'featured', 'position')
-    list_filter = (InventoryFilter, 'category', 'brand', 'featured')
+    list_display = ('name', 'price_display', 'stock', 'category', 'brand', 'featured', 'position')
+
+    @admin.display(description='Price', ordering='price')
+    def price_display(self, obj):
+        return taka(obj.price)
+    list_filter = (InventoryFilter, ProductAttentionFilter, 'category', 'brand', 'featured')
     search_fields = ('name', 'description', 'variants__sku')
     list_select_related = ('category', 'brand')
     fieldsets = (
         ('1. Product identity', {'fields': ('name', 'category', 'brand')}),
-        ('2. Base price and inventory', {'fields': (('price', 'compare_at_price'), ('stock', 'low_stock_threshold')), 'description': 'Options have their own prices and stock below. Blank stock means inventory is untracked.'}),
+        ('2. Base price and inventory', {'fields': (('price', 'compare_at_price'), 'cost_price', ('stock', 'low_stock_threshold')), 'description': 'Options have their own prices, purchase costs and stock below. Blank stock or cost means unknown.'}),
         ('3. Product photos', {'fields': ('image', 'gallery_uploads'), 'description': 'Main photo appears on product cards. Add or arrange gallery and description images below.'}),
+        ('Product video', {'fields': ('video', 'video_url'), 'description': 'Optional. Upload a short video or paste a YouTube link; it appears under the product photos.'}),
         ('4. Description and specifications', {'fields': ('description', 'specifications')}),
         ('5. Storefront display', {'fields': ('featured', 'position')}),
         ('Legacy product logo', {'fields': ('logo',), 'classes': ('collapse',)}),
@@ -259,7 +265,7 @@ class BrandAdmin(WorkspaceAdmin):
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
-    readonly_fields = ('product', 'product_name', 'variant_name', 'sku', 'quantity', 'price')
+    readonly_fields = ('product', 'product_name', 'variant_name', 'sku', 'quantity', 'price', 'cost_price')
     can_delete = False
 
     def has_add_permission(self, request, obj=None):
@@ -292,8 +298,12 @@ class OrderAdmin(WorkspaceAdmin):
     list_select_related = ('user',)
     actions = ['record_cod_collection']
     form = OrderAdminForm
-    list_display = ('id', 'user', 'full_name', 'total_price', 'status', 'payment_method', 'payment_status', 'date_ordered')
-    list_filter = (FulfillmentFilter, 'status', 'payment_method', 'payment_status', 'date_ordered')
+    list_display = ('id', 'user', 'full_name', 'total_display', 'status', 'payment_method', 'payment_status', 'date_ordered')
+
+    @admin.display(description='Total', ordering='total_price')
+    def total_display(self, obj):
+        return taka(obj.total_price)
+    list_filter = (FulfillmentFilter, OrderCheckFilter, 'status', 'payment_method', 'payment_status', 'date_ordered')
     search_fields = ('full_name', 'phone', 'email', 'trx_id')
     readonly_fields = ('user', 'full_name', 'email', 'address', 'phone', 'total_price', 'subtotal', 'shipping_price',
                        'savings', 'coupon_code', 'coupon_discount', 'date_ordered', 'checkout_token', 'payment_method', 'bkash_number', 'trx_id', 'delivery_area', 'delivery_estimate', 'inventory_released')
@@ -344,15 +354,24 @@ class OrderItemAdmin(admin.ModelAdmin):
 class OfferAdmin(admin.ModelAdmin):
     list_display = ('title', 'position', 'is_active', 'exclusive', 'starts_at', 'ends_at')
     list_editable = ('position',)
-    list_filter = ('is_active', 'exclusive')
+    list_filter = ('is_active', OfferEndFilter, 'exclusive')
     filter_horizontal = ('products',)
+
+
+@admin.register(TickerMessage)
+class TickerMessageAdmin(admin.ModelAdmin):
+    list_display = ('text', 'is_active', 'starts_at', 'ends_at', 'position')
+    list_editable = ('is_active', 'position')
+    list_filter = ('is_active',)
+    search_fields = ('text',)
+    fields = ('text', 'link', 'is_active', 'starts_at', 'ends_at', 'position')
 
 
 @admin.register(Banner)
 class BannerAdmin(WorkspaceAdmin):
     workspace_title = 'Create a clear homepage banner'
     workspace_description = 'Choose an existing product or an approved destination link. Set the image, title and button label, then enable the banner and choose its display position.'
-    fieldsets = (('Banner content', {'fields': ('title', 'description', 'image')}), ('Destination and button', {'fields': ('product', 'link', 'button_label')}), ('Visibility and order', {'fields': ('active', 'position')}))
+    fieldsets = (('Banner content', {'fields': ('title', 'description', 'image', 'video')}), ('Destination and button', {'fields': ('product', 'link', 'button_label')}), ('Visibility and order', {'fields': ('active', 'position')}))
     list_display = ('title', 'active', 'position', 'link')
     list_editable = ('active', 'position')
 
@@ -381,6 +400,8 @@ class StoreSettingsAdmin(WorkspaceAdmin):
     readonly_fields = ('updated_at', 'privacy_policy', 'returns_policy', 'shipping_policy')
     fieldsets = (
           ('Store and checkout', {'fields': ('name', 'tagline', 'shipping_price', 'cod_enabled')}),
+          ('Moving discount line', {'fields': ('show_discount_line',), 'description': 'The strip at the top of every page. Write its messages in Discount line messages; products below their original price are added automatically.'}),
+          ('Home page showroom', {'fields': ('showroom_video',), 'description': 'The showroom spins your Featured products (or the newest ones with photos). A background video is optional.'}),
           ('bKash receiving account — staff only', {'fields': ('bkash_number', 'bkash_account_type', 'bkash_account_confirmed', 'bkash_manual_enabled', 'bkash_manual_approved', 'bkash_manual_instructions', 'bkash_manual_limit'), 'description': 'Entering a number is not account approval. Confirm Merchant/PRA ownership and provider-approved Merchant Payment instructions before enabling. Personal accounts remain unavailable.'}),
           ('Requested settlement destination — staff only', {'fields': ('requested_settlement_account', 'settlement_bank_name', 'settlement_account_holder', 'settlement_branch', 'settlement_routing_number', 'settlement_provider_approved'), 'description': 'The provider must approve and configure settlement in its merchant portal. These fields never route checkout funds.'}),
         ('Verified public contact details', {'fields': ('phone', 'phone_verified', 'email', 'email_verified', 'address', 'address_bn', 'address_verified', 'support_hours_en', 'support_hours_bn')}),

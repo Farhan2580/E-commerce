@@ -9,7 +9,7 @@ def production_media_storage(app_configs, **kwargs):
     if os.environ.get('RENDER') == 'true' and settings.MEDIA_STORAGE not in {'s3', 'cloudinary'}:
         return [Error(
             'Render uploads are using filesystem storage without production media serving.',
-            hint='Configure MEDIA_STORAGE=s3 or cloudinary and the credentials from PRODUCTION_MEDIA.md; '
+            hint='Configure MEDIA_STORAGE=s3 or cloudinary and the credentials from docs/PRODUCTION_MEDIA.md; '
                  'transfer original media before deployment. collectstatic does not copy uploads.',
             id='shop.E001',
         )]

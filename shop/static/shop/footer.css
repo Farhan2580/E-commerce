@@ -48,14 +48,14 @@
 }
 .gf-footer-refresh .gf-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Dark footer only. The storefront palette and Inter font remain unchanged. */
-.gf-footer-refresh { background:#080808; color:#fff; border-color:#292929; padding-top:64px; padding-bottom:32px; }
+/* Navy footer with its own readable palette in both storefront themes. */
+.gf-footer-refresh { --footer-line:#344054; background:#182230; color:#fff; border-color:var(--footer-line); padding-top:64px; padding-bottom:32px; }
 .gf-footer-refresh .gf-footer-grid { grid-template-columns:minmax(0,1.35fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr); gap:clamp(24px,4vw,64px); padding-bottom:44px; }
 .gf-footer-refresh .gf-footer-grid--no-outlets { grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)); }
 .gf-footer-refresh .gf-brand { color:#fff; font-size:32px; width:fit-content; }
 .gf-footer-refresh .gf-brand span { color:#ff7a18; }
-.gf-footer-refresh p { color:#b5b5bd; line-height:1.7; margin:8px 0; }
-.gf-footer-refresh a:not(.gf-brand) { color:#b5b5bd; font-size:14px; min-height:44px; display:inline-flex; align-items:center; padding:8px 0; line-height:1.6; transition:color .15s ease; text-decoration:none; }
+.gf-footer-refresh p { color:#C5CEDB; line-height:1.7; margin:8px 0; }
+.gf-footer-refresh a:not(.gf-brand) { color:#C5CEDB; font-size:14px; min-height:44px; display:inline-flex; align-items:center; padding:8px 0; line-height:1.6; transition:color .15s ease; text-decoration:none; }
 .gf-footer-refresh a:hover, .gf-footer-refresh a:focus-visible { color:#ff994c; background:transparent; }
 .gf-footer-refresh a:focus-visible, .gf-footer-refresh summary:focus-visible { outline:2px solid #ff994c; outline-offset:4px; border-radius:3px; }
 .gf-footer-refresh .gf-footer-brand > a:not(.gf-brand) { display:flex; width:fit-content; }
@@ -66,25 +66,25 @@
 .gf-footer-refresh .gf-outlet-links a { display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
 .gf-outlet-links strong { color:#fff; }
 .gf-footer-refresh .gf-footer-accent { color:#ff994c; }
-.gf-footer-refresh .gf-footer-bottom { display:flex; justify-content:space-between; align-items:center; border-top:1px solid #292929; padding:28px 0; gap:24px; }
+.gf-footer-refresh .gf-footer-bottom { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--footer-line); padding:28px 0; gap:24px; }
 .gf-footer-refresh .gf-footer-bottom p { font-size:13px; margin:3px 0; }
 .gf-footer-refresh .gf-footer-social { display:flex; flex-wrap:wrap; gap:12px; margin:0; }
-.gf-footer-refresh .gf-footer-social a { border:1px solid #454545; border-radius:50%; width:44px; height:44px; padding:10px; display:inline-flex; justify-content:center; color:#fff; flex-shrink:0; }
+.gf-footer-refresh .gf-footer-social a { border:1px solid #526177; border-radius:50%; width:44px; height:44px; padding:10px; display:inline-flex; justify-content:center; color:#fff; flex-shrink:0; }
 .gf-footer-refresh .gf-footer-social .gf-whatsapp { width:auto; border-radius:24px; padding:10px 18px; gap:8px; }
 .gf-footer-refresh .gf-footer-social a:hover { border-color:#ff994c; color:#ff994c; }
-.gf-footer-refresh .gf-footer-payments { border-color:#292929; padding:24px 0; }
+.gf-footer-refresh .gf-footer-payments { border-color:var(--footer-line); padding:24px 0; }
 .gf-footer-refresh .gf-footer-payment { border-color:#333; background:#fff; color:#182230; }
 .gf-footer-account nav { display:flex; flex-wrap:wrap; gap:8px 24px; padding-bottom:16px; }
-.gf-footer-refresh .gf-footer-directory { border-top:1px solid #292929; padding:40px 0 24px; }
+.gf-footer-refresh .gf-footer-directory { border-top:1px solid var(--footer-line); padding:40px 0 24px; }
 .gf-directory-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:32px; }
 .gf-footer-refresh .gf-footer-apps { display:flex; flex-wrap:wrap; gap:12px; }
-.gf-footer-refresh .gf-footer-apps a { border:1px solid #454545; border-radius:8px; padding:10px 16px; }
+.gf-footer-refresh .gf-footer-apps a { border:1px solid #526177; border-radius:8px; padding:10px 16px; }
 @media(min-width:1200px) { .gf-directory-grid { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); } }
 @media(max-width:1000px) { .gf-footer-refresh .gf-footer-grid, .gf-footer-refresh .gf-footer-grid--no-outlets { grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; } }
 @media(max-width:640px) {
  .gf-footer-refresh { padding-top:36px; padding-bottom:calc(110px + env(safe-area-inset-bottom)); }
  .gf-footer-refresh .gf-footer-grid, .gf-footer-refresh .gf-footer-grid--no-outlets, .gf-directory-grid { grid-template-columns:minmax(0,1fr); gap:0; }
- .gf-footer-refresh .gf-footer-section { border-color:#292929; padding:16px 0; }
+ .gf-footer-refresh .gf-footer-section { border-color:var(--footer-line); padding:16px 0; }
  .gf-footer-refresh summary { margin-bottom:0; }
  .gf-footer-refresh .gf-footer-bottom { align-items:flex-start; flex-direction:column; padding:24px 0; }
  .gf-footer-refresh .gf-footer-directory { padding:16px 0; }
@@ -118,7 +118,125 @@ body:has(dialog[open]) .gf-compare-bar { display:none; }
 .gf-footer-contact { margin:26px 0 16px; }
 .gf-footer-contact > div { margin-bottom:12px; }
 .gf-footer-contact dt { display:flex; align-items:center; gap:10px; font-size:15px; font-weight:600; color:#fff; line-height:1.5; }
-.gf-footer-contact dt svg { flex-shrink:0; color:#d4d4d8; }
+.gf-footer-contact dt svg { flex-shrink:0; color:#C5CEDB; }
 .gf-footer-contact dd { margin:0 0 0 28px; }
-.gf-footer-refresh .gf-footer-contact dd a { font-size:14px; font-weight:400; color:#c4c4cc; min-height:44px; padding:8px 0; overflow-wrap:anywhere; }
+.gf-footer-refresh .gf-footer-contact dd a { font-size:14px; font-weight:400; color:#C5CEDB; min-height:44px; padding:8px 0; overflow-wrap:anywhere; }
 .gf-footer-refresh .gf-footer-contact dd a:hover { color:#ff994c; }
+
+/* Footer layout: brand and contact on the left, every link group in one row of
+   columns beside it, then a bottom bar with the copyright and payment methods. */
+.gf-footer-v2 { position: relative; padding-top: 56px; }
+.gf-footer-v2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FB923C, #F783AC, #E599F7, #B197FC, #FB923C);
+}
+.gf-footer-v2 .gf-footer-main {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr);
+    gap: clamp(28px, 4vw, 64px);
+    padding-bottom: 36px;
+}
+.gf-footer-v2 .gf-footer-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 28px clamp(20px, 3vw, 40px);
+    align-items: start;
+}
+.gf-footer-v2 .gf-footer-stack { display: grid; gap: 22px; }
+.gf-footer-v2 summary { font-size: 16px; margin-bottom: 10px; padding-bottom: 12px; }
+.gf-footer-v2 .gf-footer-social { margin-top: 6px; }
+.gf-footer-v2 .gf-footer-bottom { border-top: 1px solid var(--footer-line); padding: 22px 0; flex-wrap: wrap; }
+.gf-footer-v2 .gf-footer-payments { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; }
+.gf-footer-v2 .gf-footer-payments ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* Pointer screens get tighter link rows; touch screens keep 44px targets. */
+@media (hover: hover) and (pointer: fine) {
+    .gf-footer-v2 .gf-footer-links a:not(.gf-brand) { min-height: 34px; padding: 5px 0; }
+}
+@media (max-width: 1000px) {
+    .gf-footer-v2 .gf-footer-main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .gf-footer-v2 .gf-footer-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .gf-footer-v2 .gf-footer-stack { gap: 0; }
+    .gf-footer-v2 .gf-footer-bottom { flex-direction: column; align-items: flex-start; }
+    .gf-footer-v2 .gf-footer-payments { flex-direction: column; align-items: flex-start; }
+}
+
+/* Bottom row: "We accept" and the copyright read clearly on the navy. */
+.gf-footer-v2 .gf-footer-bottom { color: #C5CEDB; }
+.gf-footer-v2 .gf-footer-payments > strong { color: #fff; font-weight: 700; }
+
+/* End of the page (footer.js adds .gf-footer-end): the WhatsApp greeting folds
+   into the round portrait and the compare button fades out, so neither covers
+   the payment badges or the policy links. Both return on scrolling up. On wider
+   screens the bottom row also keeps clear of the portrait's corner. */
+.gf-compare-bar { transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+.gf-footer-end .gf-compare-bar { opacity: 0; visibility: hidden; transform: translateY(10px); }
+.gf-footer-end .gf-whatsapp-message,
+.gf-footer-end .gf-whatsapp-dismiss { display: none; }
+@media (min-width: 641px) {
+    .gf-has-whatsapp .gf-footer-v2 .gf-footer-bottom { padding-right: 76px; }
+}
+/* Wide screens: the portrait needs 92px from the window edge; the page margin
+   already gives some or all of that. */
+@media (min-width: 1201px) {
+    .gf-has-whatsapp .gf-footer-v2 .gf-footer-bottom { padding-right: max(0px, 92px - max((100% - 1440px) / 2, 40px)); }
+}
+@media (prefers-reduced-motion: reduce) { .gf-compare-bar { transition: none; } }
+
+/* ---------- Footer polish: the site's coral, orange and purple flowing through
+   the navy, with gentle motion on hover. Colours come from the footer's flow set
+   in motion.css (.gf-footer-refresh), so they read well on navy. ---------- */
+.gf-footer-refresh.gf-footer-v2 {
+    background-image:
+        radial-gradient(ellipse 45% 70% at 0% 0%, #ff6a4d17, transparent 70%),
+        radial-gradient(ellipse 40% 80% at 100% 100%, #c66bf71a, transparent 70%),
+        linear-gradient(150deg, transparent, #0b14254d);
+}
+/* The top edge: a thin line of the flowing gradient with a soft glow. */
+.gf-footer-v2::before {
+    background: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3), var(--flow-4), var(--flow-5), var(--flow-4), var(--flow-3), var(--flow-2), var(--flow-1));
+    background-size: 300% 100%;
+    box-shadow: 0 0 22px 1px #ff8a3340;
+    animation: gf-current 9s linear infinite;
+}
+/* Column headings: a gradient bar that stretches when the column is hovered. */
+.gf-footer-v2 .gf-footer-section summary::after {
+    background: linear-gradient(90deg, var(--flow-1), var(--flow-2), var(--flow-3));
+    border-radius: 2px;
+    transition: width .3s ease;
+}
+.gf-footer-v2 .gf-footer-section:hover summary::after,
+.gf-footer-v2 .gf-footer-section:focus-within summary::after { width: 52px; }
+/* Links nudge forward and warm up on hover. */
+.gf-footer-v2 .gf-footer-links a:not(.gf-brand) { transition: color .15s ease, transform .2s ease; }
+.gf-footer-v2 .gf-footer-links a:not(.gf-brand):hover { transform: translateX(4px); }
+/* Contact icons sit on small tinted tiles. */
+.gf-footer-v2 .gf-footer-contact dt { gap: 12px; }
+.gf-footer-v2 .gf-footer-contact dt svg {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #ff6a4d2e, #c66bf72e);
+    color: #ff994c;
+}
+.gf-footer-v2 .gf-footer-contact dd { margin-left: 46px; }
+.gf-footer-v2 .gf-footer-contact > div { margin-bottom: 14px; }
+/* Social buttons lift with a coloured glow. */
+.gf-footer-refresh .gf-footer-social a { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease; }
+.gf-footer-refresh .gf-footer-social a:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -10px #ff8a33b3; }
+.gf-footer-refresh .gf-footer-social .gf-whatsapp:hover { box-shadow: 0 10px 20px -10px #12c45ecc; }
+/* Payment badges: a touch softer. */
+.gf-footer-refresh .gf-footer-payment { border-radius: 12px; border-color: transparent; box-shadow: 0 8px 20px -14px #000c; }
+@media (prefers-reduced-motion: reduce) {
+    .gf-footer-v2::before { animation: none; }
+    .gf-footer-v2 .gf-footer-links a:not(.gf-brand):hover,
+    .gf-footer-refresh .gf-footer-social a:hover { transform: none; }
+}
