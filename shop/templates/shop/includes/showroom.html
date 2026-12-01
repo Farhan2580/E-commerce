@@ -13,7 +13,7 @@
         <span class="gf-showroom-grid" aria-hidden="true"></span>
         <span class="gf-showroom-orbit" aria-hidden="true"></span>
         <ol class="gf-showroom-ring" data-showroom-ring aria-hidden="true" style="--count:{{ showroom_products|length }}">{% for product in showroom_products %}
-            <li style="--i:{{ forloop.counter0 }}" data-name="{{ product.name }}" data-category="{{ product.category.name }}" data-price="৳{{ product.selling_price|floatformat:'-2g' }}"{% if product.discount_percent %} data-original="৳{{ product.display_original_price|floatformat:'-2g' }}" data-save="Save {{ product.discount_percent }}%"{% endif %} data-stock="{{ product.availability }}" data-url="{% url 'product_detail' product.pk %}"{% if forloop.first %} class="is-front"{% endif %}><a href="{% url 'product_detail' product.pk %}" tabindex="-1"><img src="{{ product.image.url }}" alt="" width="220" height="220" decoding="async"{% if forloop.counter > 4 %} loading="lazy"{% endif %}></a></li>{% endfor %}
+            <li style="--i:{{ forloop.counter0 }}" data-name="{{ product.name }}" data-category="{{ product.category.name }}" data-price="৳{{ product.selling_price|floatformat:'-2g' }}"{% if product.discount_percent %} data-original="৳{{ product.display_original_price|floatformat:'-2g' }}" data-save="Save {{ product.discount_percent }}%"{% endif %} data-stock="{{ product.availability }}" data-url="{% url 'product_detail' product.pk %}"{% if forloop.first %} class="is-front"{% endif %}><a href="{% url 'product_detail' product.pk %}" tabindex="-1"><img src="{{ product.image.url }}" alt="" width="220" height="220" decoding="async"></a></li>{% endfor %}
         </ol>
         <span class="gf-showroom-floor" aria-hidden="true"></span>
     </div>
